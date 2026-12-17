@@ -1,0 +1,373 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{TRANSACTION CHOPPING, QUERY CONTAINMENT \& LEAN 4 CERTIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{79 Pure-Init Lean~4.37.0 Thms $\cdot$ 25 Zero-Axiom $\cdot$ 10 Neg.\ Controls}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{111.04$\times$ AVX-512 $\cdot$ 25/25 SQLite DBs $\cdot$ 19/19 4-Way Parity}
+\jdRunningTitle{ChopCert: Trigger-Aware Chopping, Selfish Models \& Movers}
+\jdRepo{https://github.com/inSeas0n/chopcert-frontier}{github.com/inSeas0n/chopcert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25315670}{10.5281/zenodo.25315670}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{ChopCert: Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment, and Induction-Reduction Concurrency Certifier}
+\jdSummary{Modern OLTP and embedded SQLite databases decompose long transactions into smaller serializable pieces to reduce lock contention, yet real-world schemas with triggers, integrity constraints, and concurrent readers defeat classical transaction chopping in three structural ways: trigger-blind choppers overlook hidden cross-table read/write dependencies (\texttt{BUG1}), split \texttt{RAISE(ABORT)} or deferred constraint failures past piece~0 to leak committed prefixes (\texttt{BUG2}), or permit unbounded recursive trigger cascades (\texttt{BUG3}); trigger \texttt{WHEN}-guard and view rewrites lack finite-model query containment witnesses (\texttt{BUG4}); and unbounded-thread concurrency proofs break when conflicting pieces are promoted as Lipton movers or check-then-act guards are split across pieces (\texttt{BUG5}). Here we present \textbf{ChopCert} (\texttt{v1.0.0}), a strictly CPU-only (\texttt{0~B} GPU) proof-carrying engine unifying trigger-aware transaction chopping (\texttt{CH1}--\texttt{CH3}), selfish-model conjunctive-query and trigger-guard containment (\texttt{CH4}), and induction-reduction Lipton mover linearizability for unbounded threads (\texttt{CH5}). A five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{79} audited theorems, \texttt{25} zero-axiom, \texttt{54} \texttt{propext}/\texttt{Quot.sound} only, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Lean.ofReduceBool}, \texttt{10/10} failing kernel negative controls) alongside \texttt{5/5} Z3~5.5.0 symbolic law proofs (\texttt{SAT} anti-vacuity + \texttt{UNSAT} negation + \texttt{BUG1}--\texttt{BUG5}/\texttt{ATK-02}/\texttt{ATK-10} witnesses) anchors a zero-dependency 778-LOC C++20/\texttt{AVX-512F} bitmatrix DLL and a live in-memory SQLite~3 operational schedule oracle. ChopCert achieves \texttt{19/19} bit-exact 4-way golden parity (SHA-256 \texttt{384918f5...c27607f}), passes \texttt{24/24} structured OLTP/selfish/mover workloads, audits \texttt{25/25} live SQLite databases strictly read-only (\texttt{?mode=ro\&immutable=1}, \texttt{0} writes: \texttt{16} Hippo DBs with \texttt{26} triggers + \texttt{9} Connectome WAL DBs), accelerates SC-cycle verification up to \texttt{111.04$\times$} (\texttt{1.9424~ms} vs.\ \texttt{215.6929~ms} at \texttt{N=2,048}, \texttt{0} mismatches), and blocks \texttt{12/12} red-team attacks fail-closed.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_chopcert_hybrid.pdf}
+  \jdcaptiontwo{Trigger-aware transaction chopping, selfish-model chase containment, induction-reduction Lipton movers, and \texttt{AVX-512F} SC-cycle scaling.}{\textbf{a}, Nano Banana~3 studio plate illustrating translucent chopped transaction pieces linked by azure, emerald, and violet acyclic trigger-cascade ribbons flowing left-to-right into ChopCert's three verified stages: trigger-expanded SC-graph acyclicity, \texttt{RAISE(ABORT)} hoisting, and trigger-DAG rank checking (\texttt{CH1}--\texttt{CH3} with live SQLite~3 parity), selfish-model canonical chase containment and contextual Lipton mover linearizability (\texttt{CH4}--\texttt{CH5}, \texttt{111.04$\times$} \texttt{AVX-512F} SC-cycle kernel, \texttt{25/25} live read-only SQLite DBs), and the 5-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{79} theorems, \texttt{25} zero-axiom, \texttt{10/10} negative controls, \texttt{5/5} Z3, \texttt{19/19} 4-way parity, \texttt{12/12} red-team). \textbf{b}, C++20/\texttt{AVX-512F} bitmatrix vs.\ Pure-Python trigger-expanded SC-cycle sweep median latency ($\log_{10}\,\mathrm{ms}$, \texttt{0} parity mismatches) from \texttt{N=64} to \texttt{2,048} pieces (4 pieces/tx): native execution stays at \texttt{1.9424~ms} vs.\ \texttt{215.6929~ms} (\textbf{111.04$\times$}). \textbf{c}, Complete verification coverage across Cohorts~A, B, and~C (\texttt{0} mismatches, \texttt{0} database writes): \texttt{25/25} live SQLite DBs, \texttt{24/24} structured workloads, \texttt{19/19} 4-way golden vectors, \texttt{12/12} red-team blocks, and \texttt{10/10} failing Lean kernel negative controls.}
+  \label{fig:cc_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Trigger Blindness, Selfish Containment, and Unbounded Movers}
+\label{sec:intro}
+% ============================================================================
+
+Transaction chopping splits multi-statement OLTP transactions into sequences of smaller serializable pieces so concurrent workloads release locks early without sacrificing conflict-serializability \cite{shasha1995chopping}. Yet deploying transaction chopping on production relational schemas---such as SQLite WAL stores backed by full-text search (\texttt{FTS5}) synchronization triggers and append-only audit guards---exposes three coupled verification hazards that existing choppers leave uncertified:
+
+\begin{enumerate}
+  \item \textbf{Trigger-induced SC-cycles, late aborts, and recursive cascades (\texttt{BUG1}--\texttt{BUG3}):} Classical SC-graph analysis inspects only explicit SQL footprints $C_{\mathrm{exp}}$ while ignoring schema triggers. An \texttt{AFTER INSERT} trigger syncing \texttt{chunks} to \texttt{chunks\_fts} or a \texttt{BEFORE INSERT} read dependency silently closes a sibling-conflict cycle missed by naive choppers (\texttt{BUG1}, \texttt{ATK-02}, \texttt{ATK-11}) \cite{zacouris2026finechop}. Likewise, placing a \texttt{BEFORE UPDATE RAISE(ABORT)} guard or deferred foreign-key check in piece $k \ge 1$ leaks already-committed prefix pieces $0, \dots, k-1$ upon abort (\texttt{BUG2}, \texttt{ATK-04}), while mutual or self-triggering updates cause non-terminating trigger cascades (\texttt{BUG3}, \texttt{ATK-06}).
+  \item \textbf{Uncertified query and trigger-\texttt{WHEN} guard containment (\texttt{BUG4}):} Pruning or subsuming trigger \texttt{WHEN} clauses and derived views requires certifying conjunctive-query containment $Q_1 \sqsubseteq_\Sigma Q_2$ under schema inclusion dependencies $\Sigma$. Dropping a required dependency silently invalidates containment unless a canonical finite \emph{selfish model} either exhibits a sound homomorphism or materializes an explicit countermodel refutation (\texttt{BUG4}) \cite{chen2026selfish}.
+  \item \textbf{Unsound mover promotion and split check-then-act races (\texttt{BUG5}):} Lifting piece-level chopping to unboundedly many concurrent threads $K \ge 1$ via Lipton reduction \cite{lipton1975reduction,herlihy1990linearizability,nicola2026induction} requires proving that each transaction follows the $R^*; N?; L^*$ mover phase grammar and that declared right/left movers commute with concurrent steps. Promoting a conflicting read-then-write into a right mover (\texttt{BUG5}, diverging $1$ vs.\ $100$) or splitting a versioned check-then-act across two non-mover pieces (\texttt{ATK-10}, diverging $50$ vs.\ $10$) breaks linearizability.
+\end{enumerate}
+
+\textbf{ChopCert} (\texttt{v1.0.0}) unifies all three formalisms inside one strictly CPU-only (\texttt{0~B} GPU) proof-carrying engine (Fig.~\ref{fig:cc_hero} and Fig.~\ref{fig:cc_arch}):
+\begin{itemize}
+  \item \textbf{Five-Module Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Z3 Suite:} \texttt{79} audited theorems (\texttt{25} zero-axiom, \texttt{54} \texttt{propext}/\texttt{Quot.sound} only, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{native\_decide}, \texttt{0}~\texttt{Lean.ofReduceBool}, \texttt{0}~\texttt{Lean.trustCompiler}, \texttt{0}~\texttt{bv\_decide}, \texttt{0}~\texttt{grind}), \texttt{10/10} failing Lean kernel negative controls (\texttt{rc=1}), and \texttt{5/5} Z3~5.5.0 symbolic law proofs (\texttt{SAT} anti-vacuity + \texttt{UNSAT} negation + \texttt{BUG1}--\texttt{BUG5}/\texttt{ATK-02}/\texttt{ATK-10} witnesses) mechanize laws \texttt{CH1}--\texttt{CH5}.
+  \item \textbf{C++20/\texttt{AVX-512F} Bitmatrix Kernel \& 4-Way SQLite~3 Parity:} A zero-dependency 778-LOC C++20/\texttt{AVX-512F} DLL sweeps trigger-expanded SC-graphs up to \texttt{2,048} pieces in \texttt{1.9424~ms} (\textbf{111.04$\times$} over Pure-Python, \texttt{0} mismatches), validated by \texttt{19/19} bit-exact 4-way golden vectors across Lean~4.37.0, the C++20/\texttt{AVX-512F} DLL, Z3~5.5.0, and a live in-memory SQLite~3 operational schedule oracle (SHA-256 \texttt{384918f5...c27607f}).
+  \item \textbf{Read-Only Live SQLite Audits, Structured Workloads \& Fail-Closed Red-Team Gates:} Passes \texttt{24/24} structured workloads (\texttt{10} OLTP/Finechop, \texttt{8} Selfish-Model, \texttt{6} Induction-Reduction), audits \texttt{25/25} live SQLite databases strictly read-only (\texttt{?mode=ro\&immutable=1}, \texttt{0} writes verified: \texttt{16} Hippo DBs with \texttt{26} triggers + \texttt{9} Connectome WAL DBs), emits per-certificate Lean~4.37.0 proofs checked live in \texttt{pytest} (\texttt{16/16} passed, \texttt{0} \texttt{ruff}/\texttt{ty} diagnostics), and blocks \texttt{12/12} red-team attacks fail-closed.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.95cm, align=center, inner sep=5.5pt] (inp) at (0, 0)
+    {\sffamily\footnotesize\bfseries SQLite DDL \& Workloads\\[-1pt]\scriptsize \texttt{?mode=ro\&immutable=1}\\[-1pt]\scriptsize \texttt{SCGraph} + \texttt{CQ} + Movers};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.55cm, align=center, inner sep=5.5pt] (trig) at (4.20, 0)
+    {\sffamily\footnotesize\bfseries Trigger Closure \& Finechop\\[-1pt]\scriptsize $C_{\mathrm{exp}} \cup C_{\mathrm{trig}}$ Closure (\texttt{CH1})\\[-1pt]\scriptsize Hoist \texttt{RAISE(ABORT)} (\texttt{CH2})\\[-1pt]\scriptsize Strict \texttt{Nat} DAG Rank (\texttt{CH3})};
+
+  \node[draw=GRGreen, fill=white, rounded corners=3pt, text width=3.95cm, align=center, inner sep=6pt] (avx) at (8.95, 0)
+    {\sffamily\footnotesize\bfseries AVX-512F + Selfish + Movers\\[-1pt]\scriptsize Bitmatrix SC-Cycle (\texttt{111.04$\times$})\\[-1pt]\scriptsize Canonical Chase + Z3 (\texttt{CH4})\\[-1pt]\scriptsize $R^*;N?;L^*$ Unbounded $K$ (\texttt{CH5})};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.20cm, align=center, inner sep=5pt] (cert) at (13.55, 0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Lean 4.37.0 Cert Emitter\\[-1pt]\scriptsize\color{GRBody} Emitted Pure-\texttt{Init} \texttt{.lean}\\[-1pt]\scriptsize\color{GRBody} Canonical FIPS~180-4 SHA-256};
+
+  \node[draw=GRGreen, fill=GRMist, rounded corners=3pt, text width=3.20cm, align=center, inner sep=5pt] (par) at (13.55, -0.85)
+    {\sffamily\footnotesize\bfseries\color{GRGreen} 4-Way SQLite 3 Oracle\\[-1pt]\scriptsize\color{GRBody} 19/19 Vectors $\cdot$ 0 Mismatch\\[-1pt]\scriptsize\color{GRBody} 25/25 Read-Only Live DBs};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=5.65cm, align=center, inner sep=5pt] (lean) at (4.20, -2.50)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 Proof Tower\\[-1pt]\scriptsize 79 Thms (25 Zero-Axiom) $\cdot$ 10/10 Neg.\ \texttt{rc=1}\\[-1pt]\scriptsize 5/5 Z3~5.5.0 Laws $\cdot$ 0 Mathlib $\cdot$ 0 Choice};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.35cm, align=center, inner sep=5pt] (rt) at (10.40, -2.50)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} Fail-Closed Red-Team \& CLI\\[-1pt]\scriptsize\color{GRBody} 12/12 Attacks Blocked (\texttt{ATK-01}--\texttt{ATK-12})\\[-1pt]\scriptsize\color{GRBody} Python Shim + 5-Cmd \texttt{chopcert} CLI};
+
+  \draw[->, color=GRInk] (inp.east) -- (trig.west);
+  \draw[->, color=GRInk] (trig.east) -- (avx.west);
+  \draw[->, color=AGVioletInk] (avx.east) -- (11.40, 0) -- (11.40, 0.85) -- (cert.west);
+  \draw[->, color=GRGreen] (avx.east) -- (11.40, 0) -- (11.40, -0.85) -- (par.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (trig.south);
+  \draw[->, dashed, color=GRBlue] (4.20, -1.38) -- (7.95, -1.38) -- (7.95, -0.84);
+  \draw[<->, dashed, color=AGGoldInk] (rt.north) -- (10.40, -1.38) -- (9.80, -1.38) -- (9.80, -0.84);
+\end{tikzpicture}}
+\caption{End-to-end architecture of \textbf{ChopCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Read-only SQLite schemas and structured OLTP/CQ/mover workloads pass through trigger-expanded SC-graph closure, rollback hoisting, strict trigger-DAG ranking, 512-bit \texttt{AVX-512F} bitmatrix cycle checking, selfish-model chase containment, and contextual Lipton mover verification, backed by a 5-module Pure-\texttt{Init} Lean~4.37.0 proof tower, Z3~5.5.0 symbolic suite, and live in-memory SQLite~3 operational oracle.}
+\label{fig:cc_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: Five-Module Pure-Init Lean 4.37.0 Proof Tower}
+\label{sec:theory}
+% ============================================================================
+
+ChopCert's five Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{lean/\allowbreak ChopCert/}) compile strictly with \texttt{-D warningAsError=true} and \texttt{-D warn.sorry=true} with zero Mathlib dependencies. Running \texttt{lean/\allowbreak VerifyAxioms.lean} audits all \texttt{79} exported theorems (\texttt{25} with the empty axiom set \texttt{[]} and \texttt{54} using only \texttt{propext}/\allowbreak\texttt{Quot.sound}; \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.\allowbreak choice}, \texttt{0}~\texttt{native\_\allowbreak decide}, \texttt{0}~\texttt{Lean.\allowbreak ofReduceBool}, \texttt{0}~\texttt{Lean.\allowbreak trustCompiler}, \texttt{0}~\texttt{bv\_\allowbreak decide}, \texttt{0}~\texttt{grind}). Every law is further stress-tested by \texttt{10/10} failing Lean kernel negative controls (\texttt{lean/\allowbreak neg/\allowbreak neg\_01..\allowbreak neg\_10.lean}, each exiting \texttt{rc=1} with genuine \texttt{decide} falsity) and \texttt{5/5} Z3~5.5.0 symbolic checks combining \texttt{SAT} anti-vacuity, \texttt{UNSAT} universal negation, and concrete \texttt{BUG1}--\texttt{BUG5}/\allowbreak\texttt{ATK-02}/\allowbreak\texttt{ATK-10} counterexample witnesses (Table~\ref{tab:cc_lean}).
+
+\subsection{CH1--CH3: Trigger-Expanded SC-Graphs, Rollback-First-Piece \& Trigger DAGs}
+
+Modules~1--3 (\texttt{ChopTxIR.lean}, \texttt{20} theorems; \texttt{Trigger\allowbreak Expanded\allowbreak SCGraph.lean}, \texttt{17} theorems; \texttt{Rollback\allowbreak And\allowbreak TriggerDAG.lean}, \texttt{14} theorems) formalize finite resource-set algebra with exact bitmask encoding \texttt{maskOf}, constructive inhabitation witnesses (\texttt{exists\_\allowbreak valid\_\allowbreak finechop}, \texttt{exists\_\allowbreak valid\_\allowbreak trigger\_\allowbreak dag}, \texttt{exists\_\allowbreak valid\_\allowbreak mover}), bounded trigger footprint closure \texttt{expandPiece}, and laws \texttt{CH1}--\texttt{CH3}:
+
+\begin{theorem}[{Trigger-Expanded Serializability, Rollback Atomicity \& Trigger-DAG Termination (\texttt{CH1}--\texttt{CH3}); Modules~1--3}]
+Let $g = (P, \mathcal{T})$ be a chopped workload of transaction pieces $P$ and schema triggers $\mathcal{T}$, and let $\mathrm{exp}(g) = \texttt{expandWorkload}(g)$ close every piece's read/write sets and \texttt{mayAbort} flag over $|\mathcal{T}|$ firing rounds.
+\begin{enumerate}
+  \item \emph{Monotone Closure \& \texttt{CH1} Conflict-Serializability (\texttt{expandPiece\_\allowbreak monotone}, \texttt{conflict\_\allowbreak monotone\_\allowbreak under\_\allowbreak triggers}, \texttt{txConflictCycle\_\allowbreak implies\_\allowbreak scCycle}, \texttt{ch1\_\allowbreak sc\_\allowbreak acyclic\_\allowbreak implies\_\allowbreak serializable}):} Trigger expansion preserves piece/transaction IDs and all explicit conflicts ($C_{\mathrm{exp}} \subseteq C_{\mathrm{exp}} \cup C_{\mathrm{trig}}$). If $\mathrm{exp}(g)$ has no SC-cycle---no transaction $T$ with distinct pieces $u, v \in T$ connected in $G_T = C \cup (S \setminus S(T))$---then \textbf{no} piece schedule $\sigma : \mathbb{N} \to \mathbb{N}$ induces a transaction serialization cycle (\texttt{TxConflictCycle}). Coalescing conflicting pieces to one piece per transaction restores SC-acyclicity (\texttt{ch1\_\allowbreak single\_\allowbreak piece\_\allowbreak per\_\allowbreak tx\_\allowbreak sc\_\allowbreak acyclic}, \texttt{ch1\_\allowbreak coalesce\_\allowbreak preserves\_\allowbreak external\_\allowbreak conflict}).
+  \item \emph{\texttt{CH2} Rollback-First-Piece Atomicity (\texttt{isRollbackSafeBool\_\allowbreak iff}, \texttt{ch2\_\allowbreak rollback\_\allowbreak first\_\allowbreak piece\_\allowbreak atomicity}, \texttt{ch2\_\allowbreak trigger\_\allowbreak abort\_\allowbreak forces\_\allowbreak piece\_\allowbreak zero}, \texttt{ch2\_\allowbreak hoist\_\allowbreak to\_\allowbreak piece\_\allowbreak zero\_\allowbreak restores\_\allowbreak atomicity}):} If $\texttt{RollbackSafe}(\mathrm{exp}(g))$ holds ($\forall p \in \mathrm{exp}(g),\; p.\texttt{mayAbort} \Rightarrow p.\texttt{pieceIdx} = 0$), every aborting piece leaks \texttt{0} committed prefix pieces, any piece firing an abort-capable trigger is forced to \texttt{pieceIdx = 0}, and hoisting restores atomicity.
+  \item \emph{\texttt{CH3} Strict \texttt{Nat} Rank Termination (\texttt{checkStrictRankBool\_\allowbreak iff}, \texttt{ch3\_\allowbreak cascade\_\allowbreak path\_\allowbreak rank\_\allowbreak drop}, \texttt{ch3\_\allowbreak strict\_\allowbreak rank\_\allowbreak implies\_\allowbreak acyclic}, \texttt{ch3\_\allowbreak global\_\allowbreak cascade\_\allowbreak bound}):} A strict rank witness $\mathrm{rk} : \mathbb{N} \to \mathbb{N}$ satisfying $\mathrm{rk}(u) > \mathrm{rk}(v)$ on every trigger firing edge $(u, v)$ forbids self-loops and all $n$-cycles ($n \ge 1$) and bounds every cascade path length by $n \le \mathrm{rk}(u) \le D$.
+  \item \emph{Constructive Refutations (\texttt{bug1\_\allowbreak naive\_\allowbreak misses\_\allowbreak cycle}, \texttt{bug1\_\allowbreak nonserializable\_\allowbreak schedule\_\allowbreak witness}, \texttt{bug1\_\allowbreak three\_\allowbreak tx\_\allowbreak expanded\_\allowbreak cycle}, \texttt{bug2\_\allowbreak late\_\allowbreak raise\_\allowbreak abort\_\allowbreak refutation}, \texttt{bug2\_\allowbreak late\_\allowbreak fk\_\allowbreak abort\_\allowbreak refutation}, \texttt{bug3\_\allowbreak mutual\_\allowbreak trigger\_\allowbreak cycle\_\allowbreak no\_\allowbreak rank}, \texttt{bug3\_\allowbreak self\_\allowbreak trigger\_\allowbreak no\_\allowbreak rank}):} Hidden 2-tx and 3-tx trigger cycles, late \texttt{RAISE(ABORT)}/FK aborts, and mutual/self trigger loops are constructively refuted.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (\texttt{CH1}--\texttt{CH3})]
+To remain strictly constructive (\texttt{0}~\texttt{Classical.\allowbreak choice}), Module~2 avoids \texttt{List.\allowbreak getLast} via structural helpers \texttt{headPure}/\allowbreak\texttt{getLastPure}. Given any serialization cycle \texttt{cyc} of length $m$, schedule order $\sigma(\mathrm{src.id}) < \sigma(\mathrm{dst.id})$ rules out every consecutive hop matching identical piece IDs, so rotating \texttt{cyc} places a distinct-piece ID gap at the wrap boundary. Strong induction on $m$ locates the first re-entry index $j$ into $T = u.\texttt{txId}$: if $\mathrm{dst}_j.\texttt{id} \ne u.\texttt{id}$, the prefix $0 \dots j$ stays outside $T$ internally and forms a valid \texttt{ReachInGT} witness for \texttt{HasSCCycle}; otherwise $j < m - 1$ yields a strictly shorter sub-cycle. For \texttt{CH2}, abort monotonicity across \texttt{expand\allowbreak Piece\allowbreak Fuel} forces any piece triggering a \texttt{mayAbort} rule to satisfy \texttt{pieceIdx = 0}. For \texttt{CH3}, induction on \texttt{CascadePath} yields $\mathrm{rk}(u) \ge \mathrm{rk}(v) + n$, immediately refuting cycles ($u = v, n \ge 1$) by irreflexivity of $<$ on $\mathbb{N}$.
+\end{proof}
+
+\subsection{CH4: Selfish-Model Query and Trigger-Guard Containment}
+
+Module~4 (\texttt{SelfishModelContainment.lean}, \texttt{12} theorems) formalizes conjunctive queries $Q(\bar{x}) \mathrel{:\!-}\mathrm{body}$, tuple-generating inclusion dependencies $\Sigma$, finite canonical chase \texttt{selfishChase}, and the executable homomorphism checker \texttt{checkSelfishHomBool} \cite{chandra1977optimal,chen2026selfish}:
+
+\begin{theorem}[{Selfish-Model Containment Soundness, Completeness \& Countermodel Refutation (\texttt{CH4}); Module~4}]
+Let $Q_1, Q_2$ be conjunctive queries and $\Sigma$ a finite list of column-projected inclusion dependencies, with canonical $k$-step selfish chase $M_k = \texttt{selfishChase}(Q_1, \Sigma, k)$.
+\begin{enumerate}
+  \item \emph{Homomorphism Soundness (\texttt{checkSelfishHomBool\_\allowbreak iff}, \texttt{ch4\_\allowbreak selfish\_\allowbreak homomorphism\_\allowbreak sound}):} Under well-formed column projections (\texttt{SigmaWellFormed}), any homomorphism $h : Q_2 \to M_k$ matching head variables certifies universal containment $Q_1 \sqsubseteq_\Sigma Q_2$ over all database instances $D \models \Sigma$.
+  \item \emph{Completeness \& Countermodel Refutation (\texttt{ch4\_\allowbreak selfish\_\allowbreak model\_\allowbreak complete}, \texttt{ch4\_\allowbreak countermodel\_\allowbreak refutes\_\allowbreak containment}):} Whenever $M_k \models \Sigma$, containment implies $Q_2$ evaluates to $Q_1.\texttt{headVars}$ on $M_k$; conversely, any finite instance $M \models \Sigma$ witnessing $Q_1(M) \not\subseteq Q_2(M)$ refutes $Q_1 \sqsubseteq_\Sigma Q_2$.
+  \item \emph{Inclusion vs.\ Dropped-Dependency Refutations (\texttt{ch4\_\allowbreak positive\_\allowbreak with\_\allowbreak inclusion\_\allowbreak dep}, \texttt{bug4\_\allowbreak unconstrained\_\allowbreak selfish\_\allowbreak countermodel}, \texttt{bug4\_\allowbreak predicate\_\allowbreak mismatch\_\allowbreak refutation}):} $Q_1(x) \mathrel{:\!-} R(x,y) \land S(y)$ is contained in $Q_2(x) \mathrel{:\!-} R(x,y) \land T(y)$ under $S \subseteq T$, whereas dropping $S \subseteq T$ yields the minimal selfish countermodel $\{R(0,1), S(1)\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (\texttt{CH4})]
+Induction on chase fuel $k$ proves \texttt{chaseFuel\_\allowbreak sound}: any valuation $\mathrm{val}$ embedding $Q_1$'s body into $D \models \Sigma$ extends to all chased facts in $M_k$ because projection commutes with substitution under \texttt{ColMap\allowbreak InBounds}. Composing $\mathrm{val} \circ h$ then embeds $Q_2$'s body into $D$ with matching head tuple (\texttt{atom\_\allowbreak subst\_\allowbreak comp}). Completeness instantiates $D = M_k$ with the identity valuation via \texttt{chaseFuel\_\allowbreak subset}.
+\end{proof}
+
+\subsection{CH5: Induction-Reduction Lipton Mover Linearizability}
+
+Module~5 (\texttt{InductionReductionMovers.lean}, \texttt{16} theorems) models shared-memory stores $\texttt{Store} = \mathbb{N} \to \mathbb{N}$ under pointwise equality \texttt{StoreEq} (avoiding \texttt{funext}) and footprint-bounded actions (\texttt{FootprintAction}) to verify contextual Lipton mover reductions for unbounded thread counts $K \ge 1$ \cite{lipton1975reduction,nicola2026induction}:
+
+\begin{theorem}[{Unbounded-Thread Induction-Reduction Linearizability (\texttt{CH5}); Module~5}]
+Let $r, n, l$ be footprint actions of a thread $t < K$ ($K \ge 1$) and let $\mathrm{mid}_1, \mathrm{mid}_2$ be arbitrary finite interleaving traces of concurrent threads.
+\begin{enumerate}
+  \item \emph{Disjoint-Footprint Commutation \& Bubbling (\texttt{disjoint\_\allowbreak footprint\_\allowbreak commute}, \texttt{ch5\_\allowbreak right\_\allowbreak mover\_\allowbreak bubble}, \texttt{ch5\_\allowbreak left\_\allowbreak mover\_\allowbreak bubble}):} Whenever $\texttt{FootprintsDisjoint}(a, b) = \texttt{true}$ ($W_a \cap (W_b \cup R_b) = \emptyset$ and $W_b \cap R_a = \emptyset$), executing $[a,b]$ and $[b,a]$ produces pointwise-identical stores, lifting inductively to right-mover and left-mover bubbling across arbitrary intervening traces.
+  \item \emph{Unbounded-$K$ Linearizability (\texttt{ch5\_\allowbreak induction\_\allowbreak reduction\_\allowbreak linearizable}, \texttt{ch5\_\allowbreak unbounded\_\allowbreak threads\_\allowbreak invariant}):} If $r$ is footprint-disjoint from every step in $\mathrm{mid}_1$ and $l$ is footprint-disjoint from every step in $\mathrm{mid}_2$, then for every store $s$,
+  \[
+    \begin{aligned}
+      &\mathrm{exec}([r] \mathbin{+\!+} \mathrm{mid}_1 \mathbin{+\!+} [n] \mathbin{+\!+} \mathrm{mid}_2 \mathbin{+\!+} [l],\, s) \\
+      &\quad\equiv_{\mathrm{StoreEq}}\; \mathrm{exec}(\mathrm{mid}_1 \mathbin{+\!+} [r, n, l] \mathbin{+\!+} \mathrm{mid}_2,\, s).
+    \end{aligned}
+  \]
+  \item \emph{Constructive Refutations (\texttt{bug5\_\allowbreak nonmover\_\allowbreak promotion\_\allowbreak refutation}, \texttt{bug5\_\allowbreak footprints\_\allowbreak not\_\allowbreak disjoint}, \texttt{bug5\_\allowbreak split\_\allowbreak check\_\allowbreak then\_\allowbreak act\_\allowbreak refutation}):} Promoting a read-$x$/write-$y$ step past a concurrent write $x := 99$ diverges on address~1 ($1 \ne 100$), and splitting a version-checked write diverges ($50 \ne 10$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (\texttt{CH5})]
+Pointwise case analysis on $\texttt{hasRes}(W_a, \mathrm{addr})$ and $\texttt{hasRes}(W_b, \mathrm{addr})$ uses each action's \texttt{writesOnly}/\texttt{readsOnly} frame axioms to establish single-step commutation without functional extensionality. Two trace-append rewrites (\texttt{execTrace\_append}) and congruence (\texttt{execTrace\_congr}) compose \texttt{ch5\_right\_mover\_bubble} on $\mathrm{mid}_1$ with \texttt{ch5\_left\_mover\_bubble} on $\mathrm{mid}_2$, collapsing arbitrary interleavings of $K \ge 1$ threads into the atomic block $[r, n, l]$.
+\end{proof}
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Five-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{lean/VerifyAxioms.lean}), kernel negative controls, and Z3~5.5.0 symbolic proof suite (\texttt{proofs/symbolic/verify\_chopcert\_z3.py}). Across all \texttt{79} theorems: \texttt{25} zero-axiom, \texttt{54} \texttt{propext}/\texttt{Quot.sound} only, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{native\_decide}, \texttt{0}~\texttt{Lean.ofReduceBool}, \texttt{0}~\texttt{Lean.trustCompiler}, \texttt{0}~\texttt{bv\_decide}, and \texttt{0}~\texttt{grind}.}
+\label{tab:cc_lean}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+\jdheadrow
+\textbf{Lean 4.37.0 Module / Verification Suite} & \textbf{Thms / Checks} & \textbf{Axiom / Verdict Profile} & \textbf{Formalized Laws} & \textbf{Refuted Bugs / Controls} \\
+\midrule
+\texttt{ChopTxIR.lean} & 20 thms & \texttt{0} Choice / \texttt{sorryAx} & Resource-set algebra, \texttt{maskOf}, \texttt{piecesConflict} & 3 zero-axiom inhabitation witnesses \\
+\texttt{TriggerExpandedSCGraph.lean} & 17 thms & \texttt{0} Choice / \texttt{sorryAx} & Trigger closure monotonicity, \texttt{CH1} serializability & \texttt{BUG1} (2-tx \& 3-tx hidden trigger cycles) \\
+\texttt{RollbackAndTriggerDAG.lean} & 14 thms & \texttt{0} Choice / \texttt{sorryAx} & \texttt{CH2} Rollback-First-Piece, \texttt{CH3} strict \texttt{Nat} rank & \texttt{BUG2} (late abort/FK), \texttt{BUG3} (mutual/self) \\
+\texttt{SelfishModelContainment.lean} & 12 thms & \texttt{0} Choice / \texttt{sorryAx} & \texttt{CH4} selfish chase soundness \& completeness & \texttt{BUG4} (dropped dep \& predicate mismatch) \\
+\texttt{InductionReductionMovers.lean} & 16 thms & \texttt{0} Choice / \texttt{funext} & \texttt{CH5} $R^*;N?;L^*$ bubbling, unbounded $K \ge 1$ & \texttt{BUG5} (1 vs 100), \texttt{ATK-10} (50 vs 10) \\
+\midrule
+\texttt{lean/neg/neg\_01..neg\_10.lean} & 10 neg.\ controls & Kernel \texttt{rc=1} (10/10) & Rejects false SC, abort, rank, chase, mover claims & Genuine \texttt{decide} falsity; 0 false accepts \\
+\texttt{verify\_chopcert\_z3.py} & 5/5 Z3~5.5.0 laws & SAT + UNSAT (5/5) & Universal \texttt{CH1}--\texttt{CH5} + fail-closed \texttt{unknown} & \texttt{BUG1}--\texttt{BUG5}, \texttt{ATK-02}, \texttt{ATK-10} witnesses \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{C++20/AVX-512F Bitmatrix Engine and 4-Way SQLite 3 Parity}
+\label{sec:systems}
+% ============================================================================
+
+To verify large chopped OLTP graphs interactively without Python overhead, ChopCert ships a zero-dependency 778-LOC C++20/\texttt{AVX-512F} DLL (\texttt{csrc/\allowbreak chopcert\_\allowbreak avx512.\{h,cpp\}}, ABI~100, compiled via MSVC VS~2022 \texttt{/O2 /arch:AVX512 /fp:precise /std:c++20 /EHsc /LD /W3}) exporting four bit-exact primitives:
+\begin{enumerate}
+  \item \texttt{cc\_expand\_triggers\_dag\_avx512}: Runs reverse-Kahn sink peeling over the trigger cascade graph ($u \to v$ iff $u.\texttt{write\_mask}$ sets bit $v.\texttt{src\_table}$) to compute exact strict \texttt{Nat} ranks ($\mathrm{rk}[u] > \mathrm{rk}[v]$, rejecting self-loops and cycles with \texttt{-1}), then executes $|\mathcal{T}|$ rounds of 8-wide 64-bit \texttt{AVX-512F} trigger closure (\texttt{\_mm512\_\allowbreak and\_\allowbreak si512}, \texttt{\_mm512\_\allowbreak cmpneq\_\allowbreak epu64\_\allowbreak mask}, \texttt{\_mm512\_\allowbreak mask\_\allowbreak or\_\allowbreak epi64}) matching Lean's \texttt{expandPieceFuel triggers.length} bit-for-bit.
+  \item \texttt{cc\_detect\_sc\_cycle\_avx512}: Constructs a 64-byte-aligned $N \times W$ conflict bitmatrix padded to 512-bit \texttt{ZMM} multiples via 8-wide vectorized write/read overlap testing, unions per-transaction conflict rows (\texttt{\_mm512\_\allowbreak or\_\allowbreak si512}), and runs BFS reachability in $G_T = C \cup (S \setminus S(T))$ over 512-bit bitset frontiers (\texttt{\_mm512\_\allowbreak and\_\allowbreak si512}, \texttt{\_mm512\_\allowbreak andnot\_\allowbreak si512}), extracting an exact witness path $[u.\texttt{id}, \dots, v.\texttt{id}]$ on detection.
+  \item \texttt{cc\_verify\_rollback\_and\_movers\_avx512}: Performs 16-wide \texttt{uint32\_t} Rollback-First-Piece scans (\texttt{\_mm512\_\allowbreak cmpneq\_\allowbreak epu32\_\allowbreak mask}) and 8-wide pairwise disjoint-footprint Lipton mover conflict checks.
+  \item \texttt{cc\_sha256\_canonical}: Computes deterministic zero-dependency FIPS~180-4 SHA-256 digests binding canonical golden vectors and certificates.
+\end{enumerate}
+
+To close the specification-to-implementation semantic-fidelity gap \cite{hansen2026translation}, ChopCert enforces 4-way differential parity across \textbf{19/19} Lean-emitted golden vectors (\texttt{artifacts/\allowbreak golden\_\allowbreak vectors.json}, SHA-256 \texttt{384918f5...c27607f}: \texttt{6}~\texttt{CH1}, \texttt{4}~\texttt{CH2}, \texttt{3}~\texttt{CH3}, \texttt{3}~\texttt{CH4}, and \texttt{3}~\texttt{CH5} vectors, including two live Hippo schema vectors) across Pure-\texttt{Init} Lean~4.37.0, the compiled C++20/\texttt{AVX-512F} DLL, Z3~5.5.0 / chase checking, and a live in-memory SQLite~3 operational schedule oracle (\texttt{src/chopcert/\allowbreak sqlite\_\allowbreak oracle.py}) that instantiates real SQLite tables, \texttt{CREATE TRIGGER} definitions, \texttt{RAISE(ABORT)} handlers, \texttt{PRAGMA recursive\_triggers = ON}, relational SQL containment queries, and concurrent store interleavings---achieving \textbf{0 mismatches}. Furthermore, \texttt{src/chopcert/\allowbreak lean\_\allowbreak emitter.py} emits standalone Pure-\texttt{Init} Lean~4.37.0 proof modules per synthesized certificate, kernel-checked live inside the \texttt{16}-test \texttt{pytest} suite (\texttt{16 passed} in \texttt{6.85~s}, \texttt{0} \texttt{ruff}/\texttt{ty} diagnostics).
+
+% ============================================================================
+\section{Empirical Evaluation: Cohorts A, B, and C}
+\label{sec:eval}
+% ============================================================================
+
+All benchmarks ran strictly on CPU (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, \texttt{0~B} GPU) on a quiescent AMD Ryzen~7 9800X3D workstation (Windows~11, MSVC VS~2022, Python~3.14) and are sealed in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json}.
+
+\subsection{Cohort A: 19/19 4-Way Parity and 24/24 Structured Workloads}
+
+Alongside \texttt{19/19} bit-exact 4-way golden parity (\texttt{0} mismatches), Cohort~A exercises \textbf{24/24} structured workloads spanning all five formal laws (Table~\ref{tab:cc_cohort_a}): \texttt{10} OLTP/Finechop workloads (\texttt{oltp\_01}--\texttt{oltp\_10}, including TPC-C New-Order audit triggers, Payment \texttt{RAISE(ABORT)} hoisting, FTS5 \texttt{chunks -> chunks\_fts} sync cycles, append-only ledger immutability hoisting, 3-stage acyclic trigger cascades, 3-tx transitive trigger cycles, combined FK abort + trigger cycles, \texttt{BEFORE}-trigger read recovery, disjoint 4-tx maximal chopping, and fail-closed rejection of cyclic triggers), \texttt{8} Selfish-Model containment benchmarks (\texttt{selfish\_01}--\texttt{selfish\_08}, all Z3-confirmed across positive inclusion chains, projection FKs, join-variable strengthening/weakening, trigger \texttt{WHEN}-guard subsumption, and finite countermodels), and \texttt{6} Induction-Reduction Lipton mover suites (\texttt{irs\_01}--\texttt{irs\_06}, separating valid $R^*;N?;L^*$ and read-only both-mover shards from \texttt{BUG5}, \texttt{ATK-10}, and inverted $L$-before-$R$ schedules).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~A 4-way golden parity (\texttt{19/19}, SHA-256 \texttt{384918f5...c27607f}) and \texttt{24/24} structured OLTP, Selfish-Model, and Induction-Reduction workloads (\texttt{artifacts/phase1\_report.json}).}
+\label{tab:cc_cohort_a}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcll@{}}
+\toprule
+\jdheadrow
+\textbf{Cohort A Benchmark Group} & \textbf{Scope / Pass} & \textbf{Formal Laws} & \textbf{Verified Quantitative Outcomes} \\
+\midrule
+\jdbestrow
+4-Way Golden Parity (\texttt{gv\_01..19}) & 19 / 19 PASS & \texttt{CH1}--\texttt{CH5} & Bit-exact Lean~4.37.0 $\leftrightarrow$ \texttt{AVX-512F} DLL $\leftrightarrow$ Z3 $\leftrightarrow$ SQLite~3 (\texttt{0} mismatches) \\
+OLTP / Finechop (\texttt{oltp\_01..10}) & 10 / 10 PASS & \texttt{CH1}--\texttt{CH3} & Coalesces hidden/3-tx cycles, hoists \texttt{RAISE(ABORT)}/FK; rejects cyclic \texttt{oltp\_10} fail-closed \\
+Selfish-Model CQ (\texttt{selfish\_01..08}) & 8 / 8 PASS & \texttt{CH4} & 5 positive chase homomorphisms + 3 minimal selfish countermodels; \texttt{8/8} Z3-confirmed \\
+Mover IRS (\texttt{irs\_01..06}) & 6 / 6 PASS & \texttt{CH5} & Certifies $R^*;N?;L^*$ \& read-only shards; blocks \texttt{BUG5}, \texttt{ATK-10}, inverted $L$-before-$R$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Cohort B: Read-Only Live SQLite Audits (25/25 DBs) \& 111.04$\times$ AVX-512F Sweep}
+
+Cohort~B first audits \textbf{25/25} live local SQLite databases strictly read-only via SQLite URI \texttt{?mode=ro\&\allowbreak immutable=1}, snapshotting every file's \texttt{(mtime\_ns, size)} before and after inspection to prove \textbf{0 writes} (Table~\ref{tab:cc_sqlite}). Across \textbf{16 live Hippo SQLite databases} (\texttt{341} tables, \texttt{26} live triggers across \texttt{8} triggered index DBs), naive trigger-blind chopping failed to detect hidden FTS5 trigger-induced SC-cycles on \textbf{all 8/8 triggered databases} (\texttt{chunks\_ai}, \texttt{chunks\_ad}, \texttt{chunks\_au}) and missed the late \texttt{RAISE(ABORT)} rollback violation from \texttt{evidence\_\allowbreak records\_\allowbreak no\_\allowbreak update} and \texttt{evidence\_\allowbreak records\_\allowbreak no\_\allowbreak delete} in \texttt{discovery-memory.\allowbreak sqlite}. ChopCert synthesized tamper-evident certified plans for all \texttt{16/16} Hippo DBs (\texttt{17} minimal coalesced merges total: \texttt{3} on \texttt{discovery-memory.\allowbreak sqlite}, \texttt{2} on each of the other \texttt{7} triggered DBs, \texttt{0} on the \texttt{8} trigger-free pack DBs) and all \textbf{9/9 Connectome WAL databases} (\texttt{32} tables, \texttt{0} triggers, coalescing \texttt{3} single-table cycles on \texttt{ev\_\allowbreak calibration.\allowbreak sqlite}, \texttt{failure\_\allowbreak memory.\allowbreak sqlite}, and \texttt{oracle\_\allowbreak cache.\allowbreak sqlite}).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B strictly read-only live SQLite schema audit (\texttt{?mode=ro\&immutable=1}, \texttt{0} writes verified via pre/post \texttt{mtime\_ns} and byte size; \texttt{artifacts/phase1\_report.json}). Naive chopping misses all \texttt{8/8} triggered Hippo SC-cycles and the \texttt{discovery-memory.sqlite} abort guard.}
+\label{tab:cc_sqlite}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Live SQLite Database Cohort} & \textbf{DBs} & \textbf{Tables} & \textbf{Live Triggers} & \textbf{Naive Cyc.} & \textbf{Expanded Cyc.} & \textbf{Coalesced Merges} & \textbf{Certified} \\
+\midrule
+Hippo FTS5 Index DBs (\texttt{chunks\_ai/ad/au}) & 7 & 41 & 21 & 0 & \textbf{7} & 14 & 7 / 7 \\
+\jdbestrow
+Hippo \texttt{discovery-memory.sqlite} (FTS5 + \texttt{RAISE(ABORT)}) & 1 & 7 & \textbf{5} & 0 & \textbf{1} & 3 & \textbf{1 / 1} \\
+Hippo Trigger-Free Pack DBs (\texttt{pack-*.sqlite}) & 8 & 293 & 0 & 0 & 0 & 0 & 8 / 8 \\
+Connectome WAL DBs (single-table / empty stores) & 3 & 2 & 0 & 3 & 3 & 3 & 3 / 3 \\
+Connectome WAL DBs (multi-table stores) & 6 & 30 & 0 & 0 & 0 & 0 & 6 / 6 \\
+\midrule
+\textbf{Total Live Read-Only Audited Cohort} & \textbf{25} & \textbf{373} & \textbf{26} & \textbf{3} & \textbf{11} & \textbf{20} & \textbf{25 / 25} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Second, Table~\ref{tab:cc_avx512} reports the quiescent Ryzen~7 9800X3D scaling sweep of the full native trigger-expansion + SC-cycle detection pipeline (\texttt{cc\_\allowbreak expand\_\allowbreak triggers\_\allowbreak dag\_\allowbreak avx512} + \texttt{cc\_\allowbreak detect\_\allowbreak sc\_\allowbreak cycle\_\allowbreak avx512}) against the Pure-Python reference from \texttt{N=64} to \texttt{N=2,048} pieces (4 pieces/tx). Speedup grows monotonically from \texttt{9.62$\times$} at \texttt{N=64} (\texttt{0.0523~ms} vs.\ \texttt{0.5033~ms}) to \textbf{111.04$\times$} at \texttt{N=2,048} (\textbf{1.9424~ms} vs.\ \texttt{215.6929~ms}) with \textbf{0 parity mismatches} across all five scales.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B \texttt{AVX-512F} bitmatrix trigger-expansion + SC-cycle sweep vs.\ Pure-Python reference on AMD Ryzen~7 9800X3D (\texttt{0~B} GPU, \texttt{0} parity mismatches, ABI v100; \texttt{artifacts/phase1\_report.json}).}
+\label{tab:cc_avx512}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrc@{}}
+\toprule
+\jdheadrow
+\textbf{Graph Size ($N$ Pieces)} & \textbf{Transactions (4 pc/tx)} & \textbf{SC-Cycle Verdict} & \textbf{AVX-512F Median (ms)} & \textbf{Pure-Python Median (ms)} & \textbf{Speedup} & \textbf{Bit-Exact Parity} \\
+\midrule
+64 & 16 & Acyclic (\texttt{False}) & 0.0523 & 0.5033 & 9.62$\times$ & 0 mismatches \\
+256 & 64 & Cycle (\texttt{True}) & 0.1762 & 3.7801 & 21.45$\times$ & 0 mismatches \\
+512 & 128 & Cycle (\texttt{True}) & 0.3725 & 14.1610 & 38.02$\times$ & 0 mismatches \\
+1,024 & 256 & Cycle (\texttt{True}) & 0.8181 & 62.7936 & 76.76$\times$ & 0 mismatches \\
+\jdbestrow
+\textbf{2,048} & \textbf{512} & Cycle (\texttt{True}) & \textbf{1.9424} & 215.6929 & \textbf{111.04$\times$} & \textbf{0 mismatches} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Cohort C: 12/12 Fail-Closed Red-Team Suite and API/CLI Surface}
+
+ChopCert exposes a drop-in Python API (\texttt{audit\_\allowbreak sqlite\_\allowbreak schema}, \texttt{synthesize\_\allowbreak chop}, \texttt{check\_\allowbreak containment}, \texttt{check\_\allowbreak movers}, \texttt{verify\_\allowbreak cert}, \texttt{emit\_\allowbreak lean\_\allowbreak certificate}) and a 5-subcommand \texttt{chopcert} CLI (\texttt{audit-sqlite}, \texttt{synthesize}, \texttt{containment}, \texttt{movers}, and \texttt{verify}). Cohort~C subjects the verification pipeline to \texttt{12} adversarial soundness, abort, cascade, containment, mover, timing-inversion, and tamper attacks (\texttt{ATK-01}--\texttt{ATK-12}; Table~\ref{tab:cc_redteam}). Every attack (\textbf{12/12}) is blocked fail-closed with an explicit diagnostic witness.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.06}
+\caption{Cohort~C fail-closed adversarial red-team matrix (\texttt{12/12} attacks blocked with explicit diagnostic witnesses; \texttt{artifacts/phase1\_report.json}).}
+\label{tab:cc_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcllc@{}}
+\toprule
+\jdheadrow
+\textbf{Attack ID} & \textbf{Law} & \textbf{Adversarial Input / Soundness Forgery} & \textbf{Verified Fail-Closed Refusal Diagnostic} & \textbf{Status} \\
+\midrule
+\texttt{ATK-01} & \texttt{CH1} & Hidden \texttt{AFTER INSERT} trigger closing 2-tx cycle (\texttt{BUG1}) & Expanded SC-cycle \texttt{witness=[0, 2, 1]} & Blocked \\
+\texttt{ATK-02} & \texttt{CH1} & Transitive 3-tx trigger cycle $T_0 \to T_1 \to T_2 \to T_0$ & Expanded SC-cycle \texttt{witness=[0, 2, 4, 1]} & Blocked \\
+\texttt{ATK-03} & \texttt{CH2} & \texttt{BEFORE UPDATE RAISE(ABORT)} trigger in piece~2 (\texttt{BUG2}) & Rollback failure \texttt{abort\_violation\_piece=2} & Blocked \\
+\texttt{ATK-04} & \texttt{CH2} & Deferred FK/\texttt{UNIQUE} abort placed inside piece~1 & Rollback failure \texttt{abort\_violation\_piece=1} & Blocked \\
+\texttt{ATK-05} & \texttt{CH3} & Mutual recursive trigger cascade $T_A \to T_B \to T_A$ (\texttt{BUG3}) & Cyclic trigger DAG \texttt{ranks=[-1, -1]} & Blocked \\
+\texttt{ATK-06} & \texttt{CH3} & Self-triggering \texttt{AFTER UPDATE} loop on table~0 & Self-loop trigger DAG \texttt{ranks=[-1]} & Blocked \\
+\texttt{ATK-07} & \texttt{CH4} & Trigger \texttt{WHEN}-guard containment missing dep (\texttt{BUG4}) & Selfish countermodel \texttt{countermodel\_len=2} & Blocked \\
+\texttt{ATK-08} & \texttt{CH4} & Dropped transitive inclusion dependency ($2 \to 3$ omitted) & No homomorphism into canonical selfish model & Blocked \\
+\texttt{ATK-09} & \texttt{CH5} & Non-mover read-$x$ promoted across concurrent write $x{:=}99$ (\texttt{BUG5}) & Mover footprint conflict on pair \texttt{[(0, 1)]} & Blocked \\
+\texttt{ATK-10} & \texttt{CH1/5} & Check-then-act version guard split across two non-movers & Phase violation: multiple \texttt{NON\_MOVER}s in tx~0 & Blocked \\
+\texttt{ATK-11} & \texttt{CH1} & \texttt{BEFORE} vs.\ \texttt{AFTER} trigger read-dependency inversion & Expanded SC-cycle \texttt{witness=[0, 2, 1]} & Blocked \\
+\texttt{ATK-12} & \texttt{SHA256} & 1-bit flip in \texttt{golden\_vectors.json} \& tampered cert & \texttt{golden\_rejected=True, cert\_rejected=True} & Blocked \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Honest Scope Boundaries and Limitations}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{64-Table Native Bitmask Width:} The C++20/\texttt{AVX-512F} DLL packs piece and trigger footprints into 64-bit \texttt{uint64\_t} masks (supporting up to \texttt{64} distinct tables per workload, covering all \texttt{25} live audited SQLite databases, whose largest schema has \texttt{46} tables). Schemata exceeding \texttt{64} tables require multi-word partitioning or fall back to Lean/Python list-based resource algebra.
+  \item \textbf{Static DDL \& Conjunctive-Query Fragment:} The read-only SQLite parser extracts static table footprints from \texttt{CREATE TRIGGER} DDL and \texttt{CH4} certifies conjunctive queries with column-projected inclusion dependencies. Dynamic SQL, custom C/Python UDF side effects, and non-conjunctive negation/aggregation predicates are outside \texttt{v1.0.0}.
+  \item \textbf{Footprint-Disjoint Lipton Movers:} \texttt{CH5} certifies unbounded-thread linearizability from explicit read/write footprints and $R^*;N?;L^*$ mover phase order. Proving semantic commutativity of non-disjoint lock-free operations (e.g., ABA-guarded CAS or heap pointer aliasing) requires domain-specific invariant synthesis beyond static footprint disjointness.
+  \item \textbf{Hardware Portability:} The \texttt{AVX-512F} fast path targets x86-64 CPUs with \texttt{AVX-512F} (e.g., AMD Zen~4/5, Intel Skylake-X+/Xeon); hosts without \texttt{AVX-512F} automatically execute the bit-identical scalar C++ fallback or Pure-Python verifier.
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU); AMD Ryzen~7 9800X3D, MSVC VS~2022 C++20/\texttt{AVX-512F} DLL (ABI~100).}
+  \jdreportrow{Formal Proofs}{79 Pure-\texttt{Init} Lean~4.37.0 theorems (\texttt{25} zero-axiom, \texttt{54} \texttt{propext}/\texttt{Quot.sound} only, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Lean.ofReduceBool}), \texttt{10/10} failing neg.\ controls (\texttt{rc=1}), \texttt{5/5} Z3~5.5.0 laws.}
+  \jdreportrow{Native Core \& Parity}{Up to \texttt{111.04$\times$} \texttt{AVX-512F} bitmatrix SC-cycle sweep (\texttt{1.9424~ms} vs.\ \texttt{215.6929~ms} at \texttt{N=2,048}); \texttt{19/19} 4-way parity (Lean $\leftrightarrow$ DLL $\leftrightarrow$ Z3 $\leftrightarrow$ SQLite~3; SHA-256 \texttt{384918f5...c27607f}).}
+  \jdreportrow{Empirical Scope}{24/24 structured workloads; 25/25 live SQLite DBs read-only (\texttt{?mode=ro\&immutable=1}, \texttt{0} writes, \texttt{26} Hippo triggers + \texttt{9} Connectome WAL DBs); 12/12 red-team blocked; 16/16 \texttt{pytest} (\texttt{6.85~s}).}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All five Lean~4.37.0 modules, axiom audits, golden-vector emissions, Z3 symbolic proofs, C++20/\texttt{AVX-512F} kernels, and three benchmark cohorts reproduce strictly on CPU via \texttt{lake -d lean build ChopCert}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/\allowbreak VerifyAxioms.lean}, \texttt{pwsh -File csrc/\allowbreak build\_\allowbreak avx512.ps1}, \texttt{uv run --no-sync python proofs/\allowbreak symbolic/\allowbreak verify\_\allowbreak chopcert\_\allowbreak z3.py}, \texttt{uv run --no-sync python bench/\allowbreak run\_\allowbreak all\_\allowbreak cohorts.py}, and \texttt{uv run --no-sync pytest -v} (\texttt{16} tests including live Lean~4.37.0 checking of emitted certificates, \texttt{0} \texttt{ruff}/\texttt{ty} diagnostics).}
+
+\natavail{Code, proof, and data availability}{All source code, five Pure-\texttt{Init} Lean~4.37.0 proof modules, 10 failing negative controls, Z3 verification scripts, C++20/\texttt{AVX-512F} sources, and sealed \texttt{golden\_vectors.json} + \texttt{phase1\_report.json} receipts are archived at \url{https://github.com/inSeas0n/chopcert-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25315670}{10.5281/zenodo.25315670}; Concept DOI \href{https://doi.org/10.5281/zenodo.25315669}{10.5281/zenodo.25315669}~\cite{endres2026chopcert}). Code is licensed under MIT, formal proofs and golden vectors under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}, \url{https://jordanendres.com}). Built with AI engineering assistance from Gemini~4 Neon~xHigh; all 79 Lean~4.37.0 theorems, 10 failing negative controls, 5/5 Z3~5.5.0 symbolic law proofs, C++20/\texttt{AVX-512F} bitmatrix kernels, and 4-way differential parity benchmarks were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{zacouris2026finechop}
+Z.~Zacouris, B.~Jutz, R.~Reussner, and M.~Acosta, ``Trigger-Aware-Finechop: Serializable execution of chopped transactions in the presence of triggers,'' \emph{arXiv preprint arXiv:2612.02127}, 2026.
+
+\bibitem{chen2026selfish}
+H.~Chen, ``The selfish models property: Bounding the complexity of query containment and entailment problems,'' \emph{arXiv preprint arXiv:2612.02237}, 2026.
+
+\bibitem{nicola2026induction}
+M.~Nicola, C.~Enea, and E.~Koskinen, ``Automating induction-reduction for concurrent object proofs,'' \emph{arXiv preprint arXiv:2612.00280}, 2026.
+
+\bibitem{shasha1995chopping}
+D.~Shasha, F.~Llirbat, E.~Simon, and P.~Valduriez, ``Transaction chopping: Algorithms and performance studies,'' \emph{ACM Trans.\ Database Syst.}, vol.~20, no.~3, pp.~325--363, 1995.
+
+\bibitem{lipton1975reduction}
+R.~J. Lipton, ``Reduction: A method of proving properties of parallel programs,'' \emph{Commun.\ ACM}, vol.~18, no.~12, pp.~717--721, 1975.
+
+\bibitem{herlihy1990linearizability}
+M.~P. Herlihy and J.~M. Wing, ``Linearizability: A correctness condition for concurrent objects,'' \emph{ACM Trans.\ Program.\ Lang.\ Syst.}, vol.~12, no.~3, pp.~463--492, 1990.
+
+\bibitem{chandra1977optimal}
+A.~K. Chandra and P.~M. Merlin, ``Optimal implementation of conjunctive queries in relational data bases,'' in \emph{Proc.\ 9th Annu.\ ACM Symp.\ Theory Comput.\ (STOC)}, 1977, pp.~77--90.
+
+\bibitem{hansen2026translation}
+A.~Bastounis, F.~Circelli, and A.~C. Hansen, ``Navier--Stokes lost in translation: Why Lean verification of AI autoformalisation does not guarantee correct natural language proofs,'' \emph{arXiv preprint arXiv:2610.08144}, 2026.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{endres2026chopcert}
+J.~D. Endres, ``ChopCert (\texttt{v1.0.0}): Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment \& Induction-Reduction Concurrency Certifier,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25315670.
+\end{thebibliography}
+}
+
+\balance
+\end{document}
