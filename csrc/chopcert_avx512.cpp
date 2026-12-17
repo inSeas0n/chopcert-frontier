@@ -1,7 +1,9 @@
 #define CHOPCERT_BUILD_DLL
 #include "chopcert_avx512.h"
 
-#include <immintrin.h>
+#if defined(__AVX512F__)
+#  include <immintrin.h>
+#endif
 #ifdef _MSC_VER
 #  include <intrin.h>
 #endif
@@ -127,7 +129,9 @@ CHOPCERT_API int32_t cc_abi_version(void) {
 }
 
 CHOPCERT_API int32_t cc_has_avx512f(void) {
-#ifdef _MSC_VER
+#if !defined(__AVX512F__)
+    return 0;
+#elif defined(_MSC_VER)
     int info[4] = {0, 0, 0, 0};
     __cpuidex(info, 7, 0);
     return (info[1] & (1 << 16)) ? 1 : 0;
@@ -244,7 +248,9 @@ CHOPCERT_API int32_t cc_expand_triggers_dag_avx512(
 
     // 3. AVX-512F 8-wide piece trigger expansion (`n_triggers` rounds, matching
     //    Lean `expandPieceFuel triggers.length` bit-for-bit).
+#if defined(__AVX512F__)
     const __m512i vzero = _mm512_setzero_si512();
+#endif
     for (int32_t round = 0; round < n_triggers; ++round) {
         for (int32_t t = 0; t < n_triggers; ++t) {
             const uint64_t sb = src_bit[static_cast<size_t>(t)];
@@ -252,11 +258,12 @@ CHOPCERT_API int32_t cc_expand_triggers_dag_avx512(
             const uint64_t tw = trig_write_masks[t];
             const uint8_t ta = trig_may_abort[t] ? 1u : 0u;
 
+            int32_t i = 0;
+#if defined(__AVX512F__)
             const __m512i vsb = _mm512_set1_epi64(static_cast<long long>(sb));
             const __m512i vtr = _mm512_set1_epi64(static_cast<long long>(tr));
             const __m512i vtw = _mm512_set1_epi64(static_cast<long long>(tw));
 
-            int32_t i = 0;
             for (; i + 8 <= n_pieces; i += 8) {
                 __m512i pw = _mm512_loadu_si512(reinterpret_cast<const void*>(out_write_masks + i));
                 __m512i hit = _mm512_and_si512(pw, vsb);
@@ -282,6 +289,7 @@ CHOPCERT_API int32_t cc_expand_triggers_dag_avx512(
                     }
                 }
             }
+#endif
             for (; i < n_pieces; ++i) {
                 if ((out_write_masks[i] & sb) != 0ULL) {
                     out_read_masks[i] |= tr;
@@ -364,7 +372,9 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
 
     // Conflict bitmatrix C_mat[N * W] (64-byte aligned per row).
     AlignedU64Buf c_mat(N * W);
+#if defined(__AVX512F__)
     const __m512i vzero = _mm512_setzero_si512();
+#endif
 
     for (size_t i = 0; i < N; ++i) {
         uint64_t* row = c_mat.data + i * W;
@@ -372,6 +382,7 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
         const uint64_t ri = read_masks[i];
         if (wi == 0ULL && ri == 0ULL) continue;
 
+#if defined(__AVX512F__)
         const __m512i vtx_i = _mm512_set1_epi64(static_cast<long long>(dense_tx[i]));
         const __m512i vw_i = _mm512_set1_epi64(static_cast<long long>(wi));
         const __m512i vr_i = _mm512_set1_epi64(static_cast<long long>(ri));
@@ -398,6 +409,15 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
                 row[j >> 6] |= (valid_bits << (j & 63u));
             }
         }
+#else
+        const uint64_t tx_i = static_cast<uint64_t>(dense_tx[i]);
+        for (size_t j = 0; j < N; ++j) {
+            if (pad_tx.data[j] == tx_i) continue;
+            if (((wi & pad_rw.data[j]) | (pad_w.data[j] & ri)) != 0ULL) {
+                row[j >> 6] |= (1ULL << (j & 63u));
+            }
+        }
+#endif
     }
 
     // 3. Build per-transaction piece bitset `tx_mask[T * W]` and unioned
@@ -413,11 +433,17 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
             const size_t p = static_cast<size_t>(pidx);
             tmask[p >> 6] |= (1ULL << (p & 63u));
             const uint64_t* prow = c_mat.data + p * W;
+#if defined(__AVX512F__)
             for (size_t w = 0; w < W; w += 8u) {
                 __m512i acc = _mm512_load_si512(reinterpret_cast<const void*>(tcrow + w));
                 __m512i add = _mm512_load_si512(reinterpret_cast<const void*>(prow + w));
                 _mm512_store_si512(reinterpret_cast<void*>(tcrow + w), _mm512_or_si512(acc, add));
             }
+#else
+            for (size_t w = 0; w < W; ++w) {
+                tcrow[w] |= prow[w];
+            }
+#endif
         }
     }
 
@@ -439,6 +465,7 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
 
             // Quick check: if u has zero conflicts, it cannot start an SC-cycle.
             bool u_has_conf = false;
+#if defined(__AVX512F__)
             for (size_t w = 0; w < W; w += 8u) {
                 __m512i v = _mm512_load_si512(reinterpret_cast<const void*>(u_crow + w));
                 if (_mm512_cmpneq_epu64_mask(v, vzero) != 0) {
@@ -446,6 +473,14 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
                     break;
                 }
             }
+#else
+            for (size_t w = 0; w < raw_words; ++w) {
+                if (u_crow[w] != 0ULL) {
+                    u_has_conf = true;
+                    break;
+                }
+            }
+#endif
             if (!u_has_conf) continue;
 
             // target = S_row[t] \ {u}
@@ -490,6 +525,7 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
 
                     // Test if `cur_crow` hits `target` (any v in T \ {u}) via AVX-512F!
                     int32_t hit_v = -1;
+#if defined(__AVX512F__)
                     for (size_t w = 0; w < W; w += 8u) {
                         __m512i vc = _mm512_load_si512(reinterpret_cast<const void*>(cur_crow + w));
                         __m512i vt = _mm512_load_si512(reinterpret_cast<const void*>(target.data + w));
@@ -505,6 +541,15 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
                             break;
                         }
                     }
+#else
+                    for (size_t w = 0; w < raw_words; ++w) {
+                        uint64_t m = cur_crow[w] & target.data[w];
+                        if (m != 0ULL) {
+                            hit_v = static_cast<int32_t>((w << 6) + ctz64(m));
+                            break;
+                        }
+                    }
+#endif
 
                     if (hit_v >= 0) {
                         if (out_witness_ids && witness_cap >= 2 && out_witness_len) {
@@ -531,6 +576,7 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
                     }
 
                     // Otherwise update frontier |= (cur_crow & ~reached), reached |= cur_crow
+#if defined(__AVX512F__)
                     for (size_t w = 0; w < W; w += 8u) {
                         __m512i vreach = _mm512_load_si512(reinterpret_cast<const void*>(reached.data + w));
                         __m512i vcur = _mm512_load_si512(reinterpret_cast<const void*>(cur_crow + w));
@@ -558,6 +604,26 @@ CHOPCERT_API int32_t cc_detect_sc_cycle_avx512(
                             }
                         }
                     }
+#else
+                    for (size_t w = 0; w < raw_words; ++w) {
+                        uint64_t nb = cur_crow[w] & ~reached.data[w];
+                        if (nb != 0ULL) {
+                            frontier.data[w] |= nb;
+                            reached.data[w] |= nb;
+                            while (nb != 0ULL) {
+                                uint32_t b = ctz64(nb);
+                                size_t np = (w << 6) + b;
+                                nb &= (nb - 1ULL);
+                                int32_t nt = dense_tx[np];
+                                if (!tx_expanded[static_cast<size_t>(nt)] &&
+                                    tx_parent[static_cast<size_t>(nt)] == -1 &&
+                                    static_cast<size_t>(nt) != t) {
+                                    tx_parent[static_cast<size_t>(nt)] = cur_t;
+                                }
+                            }
+                        }
+                    }
+#endif
                 }
             }
         }
@@ -592,8 +658,9 @@ CHOPCERT_API int32_t cc_verify_rollback_and_movers_avx512(
     // 1. Vectorized Rollback-First-Piece verification (16 x uint32_t per ZMM vector).
     *out_rollback_safe = 1;
     *out_first_abort_violation = -1;
-    const __m512i vzero32 = _mm512_setzero_si512();
     int32_t i = 0;
+#if defined(__AVX512F__)
+    const __m512i vzero32 = _mm512_setzero_si512();
     for (; i + 16 <= n_pieces; i += 16) {
         __m512i vpidx = _mm512_loadu_si512(reinterpret_cast<const void*>(piece_idx + i));
         __mmask16 nonzero_idx = _mm512_cmpneq_epu32_mask(vpidx, vzero32);
@@ -617,6 +684,7 @@ CHOPCERT_API int32_t cc_verify_rollback_and_movers_avx512(
             if (*out_rollback_safe == 0) break;
         }
     }
+#endif
     if (*out_rollback_safe == 1) {
         for (; i < n_pieces; ++i) {
             if (piece_may_abort[i] != 0u && piece_idx[i] != 0u) {
@@ -629,8 +697,9 @@ CHOPCERT_API int32_t cc_verify_rollback_and_movers_avx512(
 
     // 2. AVX-512F 8-wide pairwise disjoint-footprint Lipton mover conflict-mask checker.
     *out_all_pairs_disjoint = 1;
-    const __m512i vzero64 = _mm512_setzero_si512();
     int32_t k = 0;
+#if defined(__AVX512F__)
+    const __m512i vzero64 = _mm512_setzero_si512();
     for (; k + 8 <= n_pairs; k += 8) {
         __m512i vra = _mm512_loadu_si512(reinterpret_cast<const void*>(pair_a_read + k));
         __m512i vwa = _mm512_loadu_si512(reinterpret_cast<const void*>(pair_a_write + k));
@@ -645,6 +714,7 @@ CHOPCERT_API int32_t cc_verify_rollback_and_movers_avx512(
             out_pair_disjoint[k + lane] = ((conflict_mask & (1u << lane)) == 0u) ? 1u : 0u;
         }
     }
+#endif
     for (; k < n_pairs; ++k) {
         uint64_t conf = (pair_a_write[k] & (pair_b_read[k] | pair_b_write[k])) |
                         (pair_b_write[k] & pair_a_read[k]);

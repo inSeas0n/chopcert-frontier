@@ -1,6 +1,23 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="chopcert-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal & Tools](https://jordanendres.com/systems#math-abstract) · `E-Graphs, Data, Prob & Tools` · Related: [`sqlcert-frontier`](https://github.com/inSeas0n/sqlcert-frontier) · [`datalog-guard-frontier`](https://github.com/inSeas0n/datalog-guard-frontier) · [`weakmemcert-frontier`](https://github.com/inSeas0n/weakmemcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # ChopCert v1.0.0
 
 **Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment & Induction-Reduction Concurrency Certifier**
+
+[![CI](https://github.com/inSeas0n/chopcert-frontier/actions/workflows/ci.yml/badge.svg)](https://github.com/inSeas0n/chopcert-frontier/actions/workflows/ci.yml)
+[![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0_Pure--Init-blue)](lean/lean-toolchain)
+[![Z3](https://img.shields.io/badge/Z3-5%2F5_Verified-brightgreen)](proofs/symbolic/verify_chopcert_z3.py)
+[![License](https://img.shields.io/badge/License-MIT_%2F_CC0--1.0-lightgrey)](LICENSE)
 
 `ChopCert` is a strictly `0 B`-GPU formal verification and synthesis toolkit unifying three database and concurrency formalisms inside a single constructive Pure-`Init` Lean `4.37.0` proof tower, a zero-dependency C++20/AVX-512F bitmatrix kernel, a Z3 symbolic verifier, and a live in-memory SQLite 3 operational schedule oracle:
 
