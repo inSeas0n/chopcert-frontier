@@ -1,0 +1,12 @@
+name = "chopcert"
+version = "1.0.0"
+defaultTargets = ["ChopCert"]
+
+[leanOptions]
+warningAsError = true
+warn.sorry = true
+linter.unusedSimpArgs = true
+linter.unusedVariables = true
+
+[[lean_lib]]
+name = "ChopCert"

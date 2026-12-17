@@ -1,0 +1,308 @@
+{
+  "schema_version": "chopcert.golden_vectors.v1",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "vector_count": 19,
+  "vectors": [
+    {
+      "id": "gv_01_valid_finechop",
+      "category": "ch1_sc_graph",
+      "law": "CH1",
+      "description": "Constructive valid finechop with 1 AFTER INSERT trigger and piece-0 abort",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": true, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 2, "write_mask": 2, "may_abort": false, "mover": "right"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "both"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "insert", "src_table": 1, "read_mask": 2, "write_mask": 8, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": true,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 1, "may_abort": true}, {"id": 1, "read_mask": 2, "write_mask": 10, "may_abort": false}, {"id": 2, "read_mask": 4, "write_mask": 4, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_02_bug1_hidden_trigger_cycle",
+      "category": "ch1_sc_graph",
+      "law": "CH1",
+      "description": "BUG1/ATK-01: hidden AFTER INSERT trigger closes 4-cycle missed by naive chopper",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 2, "write_mask": 8, "may_abort": false, "mover": "non_mover"}, {"id": 3, "tx_id": 1, "piece_idx": 1, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "insert", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": true,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 3, "may_abort": false}, {"id": 1, "read_mask": 4, "write_mask": 4, "may_abort": false}, {"id": 2, "read_mask": 2, "write_mask": 8, "may_abort": false}, {"id": 3, "read_mask": 4, "write_mask": 4, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_03_bug1_coalesced_safe",
+      "category": "ch1_sc_graph",
+      "law": "CH1",
+      "description": "CH1 minimal coalescing of Tx0 restores trigger-expanded SC-acyclicity",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 5, "write_mask": 5, "may_abort": false, "mover": "non_mover"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 6, "write_mask": 12, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "insert", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": true,
+        "expanded_pieces": [{"id": 0, "read_mask": 5, "write_mask": 7, "may_abort": false}, {"id": 2, "read_mask": 6, "write_mask": 12, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_04_atk02_3tx_trigger_cycle",
+      "category": "ch1_sc_graph",
+      "law": "CH1",
+      "description": "ATK-02: transitive 3-transaction trigger conflict cycle T0->T1->T2->T0",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 32, "write_mask": 32, "may_abort": false, "mover": "non_mover"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 2, "write_mask": 4, "may_abort": false, "mover": "non_mover"}, {"id": 3, "tx_id": 1, "piece_idx": 1, "read_mask": 8, "write_mask": 8, "may_abort": false, "mover": "non_mover"}, {"id": 4, "tx_id": 2, "piece_idx": 0, "read_mask": 8, "write_mask": 16, "may_abort": false, "mover": "non_mover"}, {"id": 5, "tx_id": 2, "piece_idx": 1, "read_mask": 32, "write_mask": 32, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "update", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": true,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 3, "may_abort": false}, {"id": 1, "read_mask": 32, "write_mask": 32, "may_abort": false}, {"id": 2, "read_mask": 2, "write_mask": 4, "may_abort": false}, {"id": 3, "read_mask": 8, "write_mask": 8, "may_abort": false}, {"id": 4, "read_mask": 8, "write_mask": 16, "may_abort": false}, {"id": 5, "read_mask": 32, "write_mask": 32, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_05_bug2_late_raise_abort",
+      "category": "ch2_rollback",
+      "law": "CH2",
+      "description": "BUG2/ATK-03: BEFORE UPDATE RAISE(ABORT) trigger in piece 2 leaks committed prefix",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 2, "write_mask": 2, "may_abort": false, "mover": "non_mover"}, {"id": 2, "tx_id": 0, "piece_idx": 2, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "before", "event": "update", "src_table": 2, "read_mask": 4, "write_mask": 0, "may_abort": true}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": false,
+        "trigger_dag_acyclic": true,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 1, "may_abort": false}, {"id": 1, "read_mask": 2, "write_mask": 2, "may_abort": false}, {"id": 2, "read_mask": 4, "write_mask": 4, "may_abort": true}]
+      }
+    },
+    {
+      "id": "gv_06_bug2_hoisted_piece0_safe",
+      "category": "ch2_rollback",
+      "law": "CH2",
+      "description": "CH2 hoisting abort-capable trigger piece to pieceIdx 0 restores atomicity",
+      "pieces": [{"id": 2, "tx_id": 0, "piece_idx": 0, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}, {"id": 0, "tx_id": 0, "piece_idx": 1, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 2, "read_mask": 2, "write_mask": 2, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "before", "event": "update", "src_table": 2, "read_mask": 4, "write_mask": 0, "may_abort": true}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": true,
+        "expanded_pieces": [{"id": 2, "read_mask": 4, "write_mask": 4, "may_abort": true}, {"id": 0, "read_mask": 1, "write_mask": 1, "may_abort": false}, {"id": 1, "read_mask": 2, "write_mask": 2, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_07_atk04_late_fk_abort",
+      "category": "ch2_rollback",
+      "law": "CH2",
+      "description": "ATK-04: deferred FK/UNIQUE abort in piece 1 violates Rollback-First-Piece law",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 2, "write_mask": 2, "may_abort": true, "mover": "non_mover"}],
+      "triggers": [],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": false,
+        "trigger_dag_acyclic": true,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 1, "may_abort": false}, {"id": 1, "read_mask": 2, "write_mask": 2, "may_abort": true}]
+      }
+    },
+    {
+      "id": "gv_08_bug3_mutual_trigger_cycle",
+      "category": "ch3_trigger_dag",
+      "law": "CH3",
+      "description": "BUG3/ATK-05: mutual trigger cascade cycle 0->1->0 fails strict rank termination",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "update", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}, {"id": 1, "timing": "after", "event": "update", "src_table": 1, "read_mask": 2, "write_mask": 1, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": false,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 3, "write_mask": 3, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_09_atk06_self_trigger_loop",
+      "category": "ch3_trigger_dag",
+      "law": "CH3",
+      "description": "ATK-06: self-triggering AFTER UPDATE loop 0->0 rejected by trigger DAG gate",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "update", "src_table": 0, "read_mask": 1, "write_mask": 1, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": false,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 1, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_10_valid_3stage_trigger_dag",
+      "category": "ch3_trigger_dag",
+      "law": "CH3",
+      "description": "CH3 valid 3-stage acyclic trigger cascade 0->1->2->3 with strict rank",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 1, "piece_idx": 0, "read_mask": 16, "write_mask": 16, "may_abort": false, "mover": "both"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "insert", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}, {"id": 1, "timing": "after", "event": "insert", "src_table": 1, "read_mask": 2, "write_mask": 4, "may_abort": false}, {"id": 2, "timing": "after", "event": "insert", "src_table": 2, "read_mask": 4, "write_mask": 8, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": true,
+        "expanded_pieces": [{"id": 0, "read_mask": 7, "write_mask": 15, "may_abort": false}, {"id": 1, "read_mask": 16, "write_mask": 16, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_11_hippo_fts5_chunks_cycle_unsafe",
+      "category": "hippo_schema",
+      "law": "CH1",
+      "description": "Live Hippo FTS5 chunks_ai trigger closes hidden SC-cycle with concurrent FTS reader",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 2, "write_mask": 2, "may_abort": false, "mover": "non_mover"}, {"id": 3, "tx_id": 1, "piece_idx": 1, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "after", "event": "insert", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": true,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 1, "write_mask": 3, "may_abort": false}, {"id": 1, "read_mask": 4, "write_mask": 4, "may_abort": false}, {"id": 2, "read_mask": 2, "write_mask": 2, "may_abort": false}, {"id": 3, "read_mask": 4, "write_mask": 4, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_12_hippo_discovery_immutability_hoisted",
+      "category": "hippo_schema",
+      "law": "CH2",
+      "description": "Live Hippo discovery-memory evidence_records_no_update hoisted to piece 0 + chunks_ai",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 8, "write_mask": 8, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "right"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 16, "write_mask": 16, "may_abort": false, "mover": "both"}],
+      "triggers": [{"id": 0, "timing": "before", "event": "update", "src_table": 3, "read_mask": 8, "write_mask": 0, "may_abort": true}, {"id": 1, "timing": "after", "event": "insert", "src_table": 0, "read_mask": 1, "write_mask": 2, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": false,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": true,
+        "expanded_pieces": [{"id": 0, "read_mask": 8, "write_mask": 8, "may_abort": true}, {"id": 1, "read_mask": 1, "write_mask": 3, "may_abort": false}, {"id": 2, "read_mask": 16, "write_mask": 16, "may_abort": false}]
+      }
+    },
+    {
+      "id": "gv_13_ch4_selfish_contained_with_dep",
+      "category": "ch4_selfish_containment",
+      "law": "CH4",
+      "description": "CH4 positive containment Q1 <=_Sigma Q2 under inclusion dependency S(y)->T(y)",
+      "q1": {"head_vars": [0], "body": [{"rel": 0, "args": [0, 1]}, {"rel": 1, "args": [1]}]},
+      "q2": {"head_vars": [0], "body": [{"rel": 0, "args": [0, 1]}, {"rel": 2, "args": [1]}]},
+      "sigma": [{"lhs_rel": 1, "rhs_rel": 2, "col_map": [0]}],
+      "chase_steps": 1,
+      "expected": {
+        "contained": true,
+        "chase_facts": [{"rel": 0, "args": [0, 1]}, {"rel": 1, "args": [1]}, {"rel": 2, "args": [1]}]
+      }
+    },
+    {
+      "id": "gv_14_bug4_selfish_countermodel",
+      "category": "ch4_selfish_containment",
+      "law": "CH4",
+      "description": "BUG4/ATK-07/ATK-08: dropped S->T inclusion yields minimal selfish countermodel",
+      "q1": {"head_vars": [0], "body": [{"rel": 0, "args": [0, 1]}, {"rel": 1, "args": [1]}]},
+      "q2": {"head_vars": [0], "body": [{"rel": 0, "args": [0, 1]}, {"rel": 2, "args": [1]}]},
+      "sigma": [],
+      "chase_steps": 1,
+      "expected": {
+        "contained": false,
+        "chase_facts": [{"rel": 0, "args": [0, 1]}, {"rel": 1, "args": [1]}]
+      }
+    },
+    {
+      "id": "gv_15_bug4_predicate_mismatch",
+      "category": "ch4_selfish_containment",
+      "law": "CH4",
+      "description": "BUG4 predicate mismatch R(x,y) vs T(x,y) refuted by canonical selfish model",
+      "q1": {"head_vars": [0], "body": [{"rel": 0, "args": [0, 1]}]},
+      "q2": {"head_vars": [0], "body": [{"rel": 2, "args": [0, 1]}]},
+      "sigma": [],
+      "chase_steps": 1,
+      "expected": {
+        "contained": false,
+        "chase_facts": [{"rel": 0, "args": [0, 1]}]
+      }
+    },
+    {
+      "id": "gv_16_ch5_valid_disjoint_movers",
+      "category": "ch5_mover_irs",
+      "law": "CH5",
+      "description": "CH5 disjoint right/left mover actions commute identically on all addresses",
+      "actions": [
+        {"tid": 0, "read_mask": 1, "write_mask": 2, "mover": "right"},
+        {"tid": 1, "read_mask": 4, "write_mask": 8, "mover": "left"}
+      ],
+      "probe_addr": 1,
+      "expected": {
+        "footprints_disjoint": true,
+        "commutes": true,
+        "val_order_ab": 5,
+        "val_order_ba": 5
+      }
+    },
+    {
+      "id": "gv_17_bug5_nonmover_promotion",
+      "category": "ch5_mover_irs",
+      "law": "CH5",
+      "description": "BUG5/ATK-09: promoting read-x past write-x=99 diverges (y=1 vs y=100)",
+      "actions": [
+        {"tid": 0, "read_mask": 1, "write_mask": 2, "mover": "non_mover"},
+        {"tid": 1, "read_mask": 0, "write_mask": 1, "mover": "non_mover"}
+      ],
+      "probe_addr": 1,
+      "expected": {
+        "footprints_disjoint": false,
+        "commutes": false,
+        "val_order_ab": 1,
+        "val_order_ba": 100
+      }
+    },
+    {
+      "id": "gv_18_atk10_split_check_then_act",
+      "category": "ch5_mover_irs",
+      "law": "CH5",
+      "description": "ATK-10: split check-then-act version bump diverges (val=50 vs val=10)",
+      "actions": [
+        {"tid": 0, "read_mask": 0, "write_mask": 2, "mover": "non_mover"},
+        {"tid": 1, "read_mask": 1, "write_mask": 3, "mover": "non_mover"}
+      ],
+      "probe_addr": 1,
+      "expected": {
+        "footprints_disjoint": false,
+        "commutes": false,
+        "val_order_ab": 50,
+        "val_order_ba": 10
+      }
+    },
+    {
+      "id": "gv_19_atk11_before_after_inversion",
+      "category": "ch1_sc_graph",
+      "law": "CH1",
+      "description": "ATK-11: BEFORE trigger read dependency on tbl 4 creates hidden SC-cycle",
+      "pieces": [{"id": 0, "tx_id": 0, "piece_idx": 0, "read_mask": 1, "write_mask": 1, "may_abort": false, "mover": "non_mover"}, {"id": 1, "tx_id": 0, "piece_idx": 1, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}, {"id": 2, "tx_id": 1, "piece_idx": 0, "read_mask": 16, "write_mask": 16, "may_abort": false, "mover": "non_mover"}, {"id": 3, "tx_id": 1, "piece_idx": 1, "read_mask": 4, "write_mask": 4, "may_abort": false, "mover": "non_mover"}],
+      "triggers": [{"id": 0, "timing": "before", "event": "insert", "src_table": 0, "read_mask": 16, "write_mask": 0, "may_abort": false}, {"id": 1, "timing": "after", "event": "insert", "src_table": 0, "read_mask": 1, "write_mask": 32, "may_abort": false}],
+      "expected": {
+        "naive_sc_cycle": false,
+        "expanded_sc_cycle": true,
+        "rollback_safe": true,
+        "trigger_dag_acyclic": true,
+        "overall_certified": false,
+        "expanded_pieces": [{"id": 0, "read_mask": 17, "write_mask": 33, "may_abort": false}, {"id": 1, "read_mask": 4, "write_mask": 4, "may_abort": false}, {"id": 2, "read_mask": 16, "write_mask": 16, "may_abort": false}, {"id": 3, "read_mask": 4, "write_mask": 4, "may_abort": false}]
+      }
+    }
+  ]
+}

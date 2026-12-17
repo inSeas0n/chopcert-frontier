@@ -1,0 +1,51 @@
+[project]
+name = "chopcert"
+version = "1.0.0"
+description = "Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment & Induction-Reduction Concurrency Certifier"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+  { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+requires-python = ">=3.12"
+dependencies = [
+  "z3-solver>=4.13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.8.0",
+  "ty>=0.0.1a1",
+]
+
+[project.scripts]
+chopcert = "chopcert.cli:main"
+
+[project.urls]
+Homepage = "https://jordanendres.com"
+Repository = "https://github.com/inSeas0n/chopcert-frontier"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chopcert"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = ["-ra"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "proofs", "bench"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+ignore = ["E501"]
+
+[tool.ty.environment]
+root = ["src", "."]

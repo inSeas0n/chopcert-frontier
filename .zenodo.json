@@ -1,0 +1,38 @@
+{
+  "title": "ChopCert: Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment & Induction-Reduction Concurrency Certifier",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Proof-carrying certifier for trigger-aware transaction chopping, selfish-model query containment under integrity constraints, and induction-reduction Lipton mover linearizability, uniting a Pure-Init Lean 4.37.0 proof tower, Z3 verifier, C++20/AVX-512F bitmatrix SC-cycle DLL, and live SQLite 3 operational schedule oracle. Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "keywords": [
+    "transaction-chopping",
+    "database-triggers",
+    "sqlite",
+    "query-containment",
+    "selfish-models",
+    "induction-reduction",
+    "lipton-movers",
+    "lean4",
+    "z3",
+    "avx-512"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/chopcert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

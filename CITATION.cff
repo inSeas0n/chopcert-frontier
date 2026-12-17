@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use ChopCert in research or software, please cite it using this metadata."
+title: "ChopCert: Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment & Induction-Reduction Concurrency Certifier"
+version: "1.0.0"
+date-released: "2026-12-16"
+type: software
+license:
+  - MIT
+  - CC0-1.0
+repository-code: "https://github.com/inSeas0n/chopcert-frontier"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+keywords:
+  - transaction-chopping
+  - database-triggers
+  - sqlite
+  - query-containment
+  - selfish-models
+  - induction-reduction
+  - lipton-movers
+  - lean4
+  - z3
+  - avx-512
+abstract: >-
+  ChopCert is a 0-B-GPU proof-carrying certifier for trigger-aware transaction
+  chopping (CH1-CH3), selfish-model query containment under integrity
+  constraints (CH4), and induction-reduction Lipton mover linearizability for
+  unbounded threads (CH5), unifying a 5-module Pure-Init Lean 4.37.0 proof
+  tower, Z3 symbolic verifier and Finechop synthesizer, zero-dependency
+  C++20/AVX-512F bitmatrix SC-cycle and trigger-DAG DLL, and live in-memory
+  SQLite 3 operational schedule oracle.

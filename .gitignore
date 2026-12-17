@@ -1,0 +1,31 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Lean 4 / Lake
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+*.c.o
+*.c.o.export
+
+# Native build artifacts (rebuilt locally via csrc/build_avx512.ps1 or cl.exe)
+artifacts/build/*.dll
+artifacts/build/*.obj
+artifacts/build/*.lib
+artifacts/build/*.exp
+artifacts/build/*.pdb
+
+# Scratch & temporary files
+*.tmp
+*.bak
+out/

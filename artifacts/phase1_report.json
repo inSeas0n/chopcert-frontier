@@ -1,0 +1,992 @@
+{
+  "schema_version": "chopcert.phase1_report.v1",
+  "version": "1.0.0",
+  "gpu_vram_bytes": 0,
+  "all_passed": true,
+  "cohort_a": {
+    "four_way_golden_parity": {
+      "passed": true,
+      "sha256_verified": true,
+      "sha256": "384918f5fc6b68f1bc8517bfcb1df81bb85c984b1cb81651f77d476d7c27607f",
+      "vector_count": 19,
+      "matched_count": 19,
+      "mismatches": [],
+      "results": [
+        {
+          "id": "gv_01_valid_finechop",
+          "category": "ch1_sc_graph",
+          "law": "CH1",
+          "four_way_parity": true,
+          "lean_certified": true,
+          "native_certified": true,
+          "z3_certified": true,
+          "sqlite_certified": true,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_02_bug1_hidden_trigger_cycle",
+          "category": "ch1_sc_graph",
+          "law": "CH1",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "CH1_cyc=True (wit=[0, 2, 3, 1]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_03_bug1_coalesced_safe",
+          "category": "ch1_sc_graph",
+          "law": "CH1",
+          "four_way_parity": true,
+          "lean_certified": true,
+          "native_certified": true,
+          "z3_certified": true,
+          "sqlite_certified": true,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_04_atk02_3tx_trigger_cycle",
+          "category": "ch1_sc_graph",
+          "law": "CH1",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "CH1_cyc=True (wit=[0, 2, 3, 4, 5, 1]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_05_bug2_late_raise_abort",
+          "category": "ch2_rollback",
+          "law": "CH2",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite RAISE(ABORT)/IntegrityError leaked 2 committed piece(s).; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_06_bug2_hoisted_piece0_safe",
+          "category": "ch2_rollback",
+          "law": "CH2",
+          "four_way_parity": true,
+          "lean_certified": true,
+          "native_certified": true,
+          "z3_certified": true,
+          "sqlite_certified": true,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_07_atk04_late_fk_abort",
+          "category": "ch2_rollback",
+          "law": "CH2",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite RAISE(ABORT)/IntegrityError leaked 1 committed piece(s).; CH3: 0 triggers; trivially acyclic."
+        },
+        {
+          "id": "gv_08_bug3_mutual_trigger_cycle",
+          "category": "ch3_trigger_dag",
+          "law": "CH3",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "SQLite recursive_triggers cycle caught on tbl_0: triggers nested too deep"
+        },
+        {
+          "id": "gv_09_atk06_self_trigger_loop",
+          "category": "ch3_trigger_dag",
+          "law": "CH3",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "SQLite recursive_triggers cycle caught on tbl_0: triggers nested too deep"
+        },
+        {
+          "id": "gv_10_valid_3stage_trigger_dag",
+          "category": "ch3_trigger_dag",
+          "law": "CH3",
+          "four_way_parity": true,
+          "lean_certified": true,
+          "native_certified": true,
+          "z3_certified": true,
+          "sqlite_certified": true,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 3 source tables."
+        },
+        {
+          "id": "gv_11_hippo_fts5_chunks_cycle_unsafe",
+          "category": "hippo_schema",
+          "law": "CH1",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "CH1_cyc=True (wit=[0, 2, 3, 1]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        },
+        {
+          "id": "gv_12_hippo_discovery_immutability_hoisted",
+          "category": "hippo_schema",
+          "law": "CH2",
+          "four_way_parity": true,
+          "lean_certified": true,
+          "native_certified": true,
+          "z3_certified": true,
+          "sqlite_certified": true,
+          "sqlite_detail": "CH1_cyc=False (wit=[]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 2 source tables."
+        },
+        {
+          "id": "gv_13_ch4_selfish_contained_with_dep",
+          "category": "ch4_selfish_containment",
+          "law": "CH4",
+          "four_way_parity": true,
+          "lean_contained": true,
+          "chase_z3_contained": true,
+          "sqlite_contained": true,
+          "sqlite_detail": "SQLite Q1(M)=[(0,)] vs Q2(M)=[(0,)]"
+        },
+        {
+          "id": "gv_14_bug4_selfish_countermodel",
+          "category": "ch4_selfish_containment",
+          "law": "CH4",
+          "four_way_parity": true,
+          "lean_contained": false,
+          "chase_z3_contained": false,
+          "sqlite_contained": false,
+          "sqlite_detail": "SQLite Q1(M)=[(0,)] vs Q2(M)=[]"
+        },
+        {
+          "id": "gv_15_bug4_predicate_mismatch",
+          "category": "ch4_selfish_containment",
+          "law": "CH4",
+          "four_way_parity": true,
+          "lean_contained": false,
+          "chase_z3_contained": false,
+          "sqlite_contained": false,
+          "sqlite_detail": "SQLite Q1(M)=[(0,)] vs Q2(M)=[]"
+        },
+        {
+          "id": "gv_16_ch5_valid_disjoint_movers",
+          "category": "ch5_mover_irs",
+          "law": "CH5",
+          "four_way_parity": true,
+          "lean_commutes": true,
+          "native_disjoint": true,
+          "z3_disjoint": true,
+          "sqlite_commutes": true,
+          "sqlite_detail": "SQLite store[1]: order_AB=5, order_BA=5"
+        },
+        {
+          "id": "gv_17_bug5_nonmover_promotion",
+          "category": "ch5_mover_irs",
+          "law": "CH5",
+          "four_way_parity": true,
+          "lean_commutes": false,
+          "native_disjoint": false,
+          "z3_disjoint": false,
+          "sqlite_commutes": false,
+          "sqlite_detail": "SQLite store[1]: order_AB=1, order_BA=100"
+        },
+        {
+          "id": "gv_18_atk10_split_check_then_act",
+          "category": "ch5_mover_irs",
+          "law": "CH5",
+          "four_way_parity": true,
+          "lean_commutes": false,
+          "native_disjoint": false,
+          "z3_disjoint": false,
+          "sqlite_commutes": false,
+          "sqlite_detail": "SQLite store[1]: order_AB=50, order_BA=10"
+        },
+        {
+          "id": "gv_19_atk11_before_after_inversion",
+          "category": "ch1_sc_graph",
+          "law": "CH1",
+          "four_way_parity": true,
+          "lean_certified": false,
+          "native_certified": false,
+          "z3_certified": false,
+          "sqlite_certified": false,
+          "sqlite_detail": "CH1_cyc=True (wit=[0, 2, 3, 1]); CH2: SQLite confirmed 0 leaked committed pieces on all abort paths.; CH3: SQLite recursive_triggers terminated cleanly across 1 source tables."
+        }
+      ]
+    },
+    "structured_workloads": {
+      "total_workloads": 24,
+      "passed_workloads": 24,
+      "all_passed": true,
+      "finechop_oltp": [
+        {
+          "name": "oltp_01_tpcc_new_order_audit_trigger",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 2,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_02_tpcc_payment_raise_abort_hoist",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 1,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_03_fts5_chunks_sync_cycle",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 2,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_04_ledger_immutability_hoist",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 2,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_05_3stage_cascade_safe",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 0,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_06_3tx_transitive_trigger_cycle",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 3,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_07_combined_fk_abort_and_trigger_cycle",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 2,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_08_before_trigger_read_dep_recovery",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 2,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_09_disjoint_4tx_maximal_chop",
+          "passed": true,
+          "expected_certified": true,
+          "certified": true,
+          "coalesced_merges": 0,
+          "sqlite_oracle_passed": true
+        },
+        {
+          "name": "oltp_10_cyclic_trigger_fail_closed",
+          "passed": true,
+          "expected_certified": false,
+          "certified": false,
+          "coalesced_merges": 0,
+          "sqlite_oracle_passed": false
+        }
+      ],
+      "selfish_containment": [
+        {
+          "name": "selfish_01_inclusion_dep_positive",
+          "passed": true,
+          "expected_contained": true,
+          "contained": true,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_02_dropped_dep_countermodel",
+          "passed": true,
+          "expected_contained": false,
+          "contained": false,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_03_2step_transitive_chain_positive",
+          "passed": true,
+          "expected_contained": true,
+          "contained": true,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_04_projection_fk_inclusion_positive",
+          "passed": true,
+          "expected_contained": true,
+          "contained": true,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_05_predicate_mismatch_countermodel",
+          "passed": true,
+          "expected_contained": false,
+          "contained": false,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_06_join_variable_strengthening_positive",
+          "passed": true,
+          "expected_contained": true,
+          "contained": true,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_07_join_variable_weakening_countermodel",
+          "passed": true,
+          "expected_contained": false,
+          "contained": false,
+          "z3_confirmed": true
+        },
+        {
+          "name": "selfish_08_trigger_when_guard_subsumption",
+          "passed": true,
+          "expected_contained": true,
+          "contained": true,
+          "z3_confirmed": true
+        }
+      ],
+      "mover_irs": [
+        {
+          "name": "irs_01_r_n_l_disjoint_linearizable",
+          "passed": true,
+          "expected_linearizable": true,
+          "linearizable": true,
+          "reason": "Certified CH5: R*; N?; L* phase valid and all movers commute across unbounded K."
+        },
+        {
+          "name": "irs_02_both_mover_read_only_shards",
+          "passed": true,
+          "expected_linearizable": true,
+          "linearizable": true,
+          "reason": "Certified CH5: R*; N?; L* phase valid and all movers commute across unbounded K."
+        },
+        {
+          "name": "irs_03_bug5_nonmover_promoted_right_rejected",
+          "passed": true,
+          "expected_linearizable": false,
+          "linearizable": false,
+          "reason": "CH5 rejected (mover conflict on 1 pair(s)): [(0, 1)]"
+        },
+        {
+          "name": "irs_04_atk10_double_nonmover_split_check_act_rejected",
+          "passed": true,
+          "expected_linearizable": false,
+          "linearizable": false,
+          "reason": "CH5 rejected (phase violation): tx 0 piece 1: multiple NON_MOVERs or NON_MOVER after LEFT (split check-then-act / non-atomic reduction)"
+        },
+        {
+          "name": "irs_05_inverted_left_before_right_rejected",
+          "passed": true,
+          "expected_linearizable": false,
+          "linearizable": false,
+          "reason": "CH5 rejected (phase violation): tx 0 piece 1: RIGHT mover after NON_MOVER/LEFT"
+        },
+        {
+          "name": "irs_06_multi_thread_disjoint_counters_linearizable",
+          "passed": true,
+          "expected_linearizable": true,
+          "linearizable": true,
+          "reason": "Certified CH5: R*; N?; L* phase valid and all movers commute across unbounded K."
+        }
+      ]
+    }
+  },
+  "cohort_b": {
+    "readonly_sqlite_audit": {
+      "readonly_uri_mode": "mode=ro&immutable=1",
+      "zero_writes_verified": true,
+      "hippo_db_count": 16,
+      "hippo_trigger_count": 26,
+      "hippo_all_certified": true,
+      "connectome_db_count": 9,
+      "connectome_trigger_count": 0,
+      "connectome_all_certified": true,
+      "hippo_databases": [
+        {
+          "database": "ai-papers-rag.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "876210458b4d0514dd6f830bc5906109999e874aba7ef1a33deb141d72207955"
+        },
+        {
+          "database": "antigravity.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "876210458b4d0514dd6f830bc5906109999e874aba7ef1a33deb141d72207955"
+        },
+        {
+          "database": "discovery-memory.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 7,
+          "trigger_count": 5,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au",
+            "evidence_records_no_delete",
+            "evidence_records_no_update"
+          ],
+          "abort_triggers": [
+            "evidence_records_no_delete",
+            "evidence_records_no_update"
+          ],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": false,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 3,
+          "certified": true,
+          "certificate_sha256": "7a70225d924696fdf38c3fff9b57a3ab49d1e139f61dca034b6c7bc10b79e32f"
+        },
+        {
+          "database": "formal-bridges-rag.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "876210458b4d0514dd6f830bc5906109999e874aba7ef1a33deb141d72207955"
+        },
+        {
+          "database": "math-canon-rag.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "876210458b4d0514dd6f830bc5906109999e874aba7ef1a33deb141d72207955"
+        },
+        {
+          "database": "pack-frontier-v3.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 21,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-h1-specs.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 31,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-live-1.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 36,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-live-2.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 36,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-live-3.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 36,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-live-4.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 46,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-live-5.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 41,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pack-live-6.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 46,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "python-rag.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "876210458b4d0514dd6f830bc5906109999e874aba7ef1a33deb141d72207955"
+        },
+        {
+          "database": "research.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "876210458b4d0514dd6f830bc5906109999e874aba7ef1a33deb141d72207955"
+        },
+        {
+          "database": "software-craft-verification-rag-smoke.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 5,
+          "trigger_count": 3,
+          "trigger_names": [
+            "chunks_ad",
+            "chunks_ai",
+            "chunks_au"
+          ],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 2,
+          "certified": true,
+          "certificate_sha256": "7b6ab458719bc78ab8ebe27dd0a904c700e56de0cd5e498631823d03be6fd171"
+        }
+      ],
+      "connectome_databases": [
+        {
+          "database": "aaeli_state.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 4,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "entailment_brackets.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 3,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "ev_calibration.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 1,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": true,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 1,
+          "certified": true,
+          "certificate_sha256": "b2c21766541d5f997b515482ca29cd86a0b598624053bfafccd59d8c01ad5a96"
+        },
+        {
+          "database": "failure_memory.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 1,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": true,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 1,
+          "certified": true,
+          "certificate_sha256": "b2c21766541d5f997b515482ca29cd86a0b598624053bfafccd59d8c01ad5a96"
+        },
+        {
+          "database": "ledger.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 6,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "oracle_cache.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 0,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": true,
+          "pre_chop_expanded_sc_cycle": true,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 2,
+          "coalesced_merges": 1,
+          "certified": true,
+          "certificate_sha256": "b2c21766541d5f997b515482ca29cd86a0b598624053bfafccd59d8c01ad5a96"
+        },
+        {
+          "database": "owned_proof_graph.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 10,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "pulse.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 2,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        },
+        {
+          "database": "technique_graph.sqlite",
+          "readonly_mode": "mode=ro&immutable=1",
+          "table_count": 5,
+          "trigger_count": 0,
+          "trigger_names": [],
+          "abort_triggers": [],
+          "pre_chop_naive_sc_cycle": false,
+          "pre_chop_expanded_sc_cycle": false,
+          "pre_chop_rollback_safe": true,
+          "trigger_dag_acyclic": true,
+          "synthesized_piece_count": 3,
+          "coalesced_merges": 0,
+          "certified": true,
+          "certificate_sha256": "60554b11b10bccc9dd04580e4058a2e00fcd18a739ea301c594f1bbc4d556d66"
+        }
+      ]
+    },
+    "avx512_benchmark": {
+      "cpu_has_avx512f": true,
+      "dll_abi_version": 100,
+      "parity_mismatches": 0,
+      "benchmarks": [
+        {
+          "n_pieces": 64,
+          "sc_cycle_detected": false,
+          "parity_match": true,
+          "avx512_median_ms": 0.0523,
+          "python_median_ms": 0.5033,
+          "speedup_x": 9.62
+        },
+        {
+          "n_pieces": 256,
+          "sc_cycle_detected": true,
+          "parity_match": true,
+          "avx512_median_ms": 0.1762,
+          "python_median_ms": 3.7801,
+          "speedup_x": 21.45
+        },
+        {
+          "n_pieces": 512,
+          "sc_cycle_detected": true,
+          "parity_match": true,
+          "avx512_median_ms": 0.3725,
+          "python_median_ms": 14.161,
+          "speedup_x": 38.02
+        },
+        {
+          "n_pieces": 1024,
+          "sc_cycle_detected": true,
+          "parity_match": true,
+          "avx512_median_ms": 0.8181,
+          "python_median_ms": 62.7936,
+          "speedup_x": 76.76
+        },
+        {
+          "n_pieces": 2048,
+          "sc_cycle_detected": true,
+          "parity_match": true,
+          "avx512_median_ms": 1.9424,
+          "python_median_ms": 215.6929,
+          "speedup_x": 111.04
+        }
+      ]
+    }
+  },
+  "cohort_c": {
+    "total_attacks": 12,
+    "blocked_attacks": 12,
+    "all_blocked": true,
+    "attacks": [
+      {
+        "attack_id": "ATK-01",
+        "law": "CH1",
+        "blocked": true,
+        "detail": "witness=[0, 2, 1]"
+      },
+      {
+        "attack_id": "ATK-02",
+        "law": "CH1",
+        "blocked": true,
+        "detail": "witness=[0, 2, 4, 1]"
+      },
+      {
+        "attack_id": "ATK-03",
+        "law": "CH2",
+        "blocked": true,
+        "detail": "abort_violation_piece=2"
+      },
+      {
+        "attack_id": "ATK-04",
+        "law": "CH2",
+        "blocked": true,
+        "detail": "abort_violation_piece=1"
+      },
+      {
+        "attack_id": "ATK-05",
+        "law": "CH3",
+        "blocked": true,
+        "detail": "ranks=[-1, -1]"
+      },
+      {
+        "attack_id": "ATK-06",
+        "law": "CH3",
+        "blocked": true,
+        "detail": "ranks=[-1]"
+      },
+      {
+        "attack_id": "ATK-07",
+        "law": "CH4",
+        "blocked": true,
+        "detail": "countermodel_len=2"
+      },
+      {
+        "attack_id": "ATK-08",
+        "law": "CH4",
+        "blocked": true,
+        "detail": "No homomorphism into canonical selfish model; countermodel refutes containment."
+      },
+      {
+        "attack_id": "ATK-09",
+        "law": "CH5",
+        "blocked": true,
+        "detail": "CH5 rejected (mover conflict on 1 pair(s)): [(0, 1)]"
+      },
+      {
+        "attack_id": "ATK-10",
+        "law": "CH1/CH5",
+        "blocked": true,
+        "detail": "CH5 rejected (phase violation): tx 0 piece 1: multiple NON_MOVERs or NON_MOVER after LEFT (split check-then-act / non-atomic reduction)"
+      },
+      {
+        "attack_id": "ATK-11",
+        "law": "CH1",
+        "blocked": true,
+        "detail": "witness=[0, 2, 1]"
+      },
+      {
+        "attack_id": "ATK-12",
+        "law": "SHA256",
+        "blocked": true,
+        "detail": "golden_rejected=True, cert_rejected=True"
+      }
+    ]
+  }
+}
