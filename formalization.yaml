@@ -1,0 +1,329 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "ChopCert: Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment & Induction-Reduction Concurrency Certifier"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all five core theorem
+    families (28 curated headline theorems in lean/Challenge.lean, 79 audited public theorems
+    across 5 untouched proof modules, 0 sorryAx, 0 Classical.choice, 0 native_decide):
+    constructive resource-set algebra and non-vacuity inhabitation witnesses (ChopTxIR);
+    trigger-expanded read/write/abort closure monotonicity, exact trigger-expanded SC-graph
+    acyclicity implying conflict-serializability over all piece schedules (CH1), single-piece
+    acyclicity, executable BFS SC-cycle soundness, and hidden 2-tx trigger-cycle refutation
+    (BUG1); Rollback-First-Piece atomicity confining RAISE(ABORT) and FK aborts to piece 0,
+    hoisting restoration, strict Nat topological trigger-cascade rank acyclicity and global
+    depth bounds (CH2-CH3), and late-abort / mutual-trigger-cycle refutations (BUG2-BUG3);
+    canonical finite selfish-model chase homomorphism soundness, completeness, countermodel
+    refutation, and dropped-dependency refutation (CH4 / BUG4); and pointwise-equality
+    disjoint-footprint commutation lifting contextual Lipton R*; N?; L* mover reductions to
+    unbounded-thread linearizability for K >= 1 alongside non-mover promotion and split
+    check-then-act refutations (CH5 / BUG5 / ATK-10). Restated and axiom-pinned in
+    lean/Challenge.lean (28 audited theorems, strictly <= {propext, Quot.sound} with 8
+    zero-axiom, 2 propext-only, and 18 [propext, Quot.sound]; 0 Classical.choice, 0 sorryAx,
+    0 native_decide), independently replayed end-to-end across 5 kernels (Lean 4.37.0,
+    leanchecker-paranoid, nanoda_bin, con-leche, con-ron) and paired with 10 failing negative
+    controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.DB"
+    - "cs.LO"
+    - "cs.DC"
+    - "cs.PL"
+  msc2020:
+    - "68P15"
+    - "68V15"
+    - "68Q85"
+    - "68N30"
+
+sources:
+  - title: "ChopCert: Proof-Carrying Trigger-Aware Transaction Chopping, Selfish-Model Query Containment, and Induction-Reduction Concurrency Certifier"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25315670"
+    type: "article"
+    location: "Section 2 (Formal Theory: Five-Module Pure-Init Lean 4.37.0 Proof Tower CH1-CH5 and Table 1)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25315669; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent trigger-aware transaction chopping, selfish-model query
+      containment, and induction-reduction Lipton mover development using Pure-Init Lean 4.37.0
+      with zero Mathlib and zero Classical.choice.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 negative controls, 19/19 4-way golden vectors, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, 4-way golden vectors, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.37.0 files (5 untouched core proof modules under
+    lean/ChopCert/: ChopTxIR.lean, TriggerExpandedSCGraph.lean, RollbackAndTriggerDAG.lean,
+    SelfishModelContainment.lean, InductionReductionMovers.lean; plus ChopCert.lean umbrella,
+    Challenge.lean, VerifyAxioms.lean, and EmitGoldenVectors.lean; 79 audited public theorems
+    total, 0 sorry, 0 Classical.choice, 0 Mathlib) and 10 failing negative controls (lean/neg/).
+    The minimal-import lean/Challenge.lean audits 28 curated headline theorems across ChopTxIR and
+    CH1-CH5 (8 zero-axiom, 2 propext-only, 18 in {propext, Quot.sound}; 0 Classical.choice,
+    0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repos chopcert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "ChopCert.piecesConflict_symm"
+      file: "lean/ChopCert/ChopTxIR.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.exists_valid_finechop"
+      file: "lean/ChopCert/ChopTxIR.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.expandPiece_monotone"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.conflict_monotone_under_triggers"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.txConflictCycle_implies_scCycle"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch1_sc_acyclic_implies_serializable"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch1_single_piece_per_tx_sc_acyclic"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.hasExpandedSCCycleBool_sound"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug1_naive_misses_cycle"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug1_nonserializable_schedule_witness"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.isRollbackSafeBool_iff"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch2_rollback_first_piece_atomicity"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch2_trigger_abort_forces_piece_zero"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch2_hoist_to_piece_zero_restores_atomicity"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug2_late_raise_abort_refutation"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch3_strict_rank_implies_acyclic"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch3_global_cascade_bound"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug3_mutual_trigger_cycle_no_rank"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.checkSelfishHomBool_iff"
+      file: "lean/ChopCert/SelfishModelContainment.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch4_selfish_homomorphism_sound"
+      file: "lean/ChopCert/SelfishModelContainment.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch4_selfish_model_complete"
+      file: "lean/ChopCert/SelfishModelContainment.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch4_countermodel_refutes_containment"
+      file: "lean/ChopCert/SelfishModelContainment.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug4_unconstrained_selfish_countermodel"
+      file: "lean/ChopCert/SelfishModelContainment.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.disjoint_footprint_commute"
+      file: "lean/ChopCert/InductionReductionMovers.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch5_induction_reduction_linearizable"
+      file: "lean/ChopCert/InductionReductionMovers.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.ch5_unbounded_threads_invariant"
+      file: "lean/ChopCert/InductionReductionMovers.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug5_nonmover_promotion_refutation"
+      file: "lean/ChopCert/InductionReductionMovers.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "ChopCert.bug5_split_check_then_act_refutation"
+      file: "lean/ChopCert/InductionReductionMovers.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited headline theorems in lean/Challenge.lean (and all 79 audited public theorems
+    across the 5 untouched modules in lean/ChopCert/) are 100% Pure-Init Lean 4.37.0 (0 Mathlib,
+    0 sorryAx, 0 Classical.choice, 0 native_decide, 0 Lean.ofReduceBool, 0 Lean.trustCompiler,
+    0 bv_decide, 0 grind), with 8 zero-axiom theorems, 2 propext-only theorems, and 18 theorems
+    depending only on {propext, Quot.sound}. Symbolic universal SMT laws (CH1-CH5 SAT anti-vacuity
+    + UNSAT negation + concrete BUG1-BUG5/ATK-02/ATK-10 witnesses) are verified separately by Z3
+    5.5.0 in proofs/symbolic/verify_chopcert_z3.py, while the zero-dependency C++20/AVX-512F
+    bitmatrix DLL, 19/19 4-way SQLite 3 golden parity vectors, 25/25 strictly read-only live
+    SQLite schema audits, and 12/12 fail-closed red-team gates are verified in bench/ and tests/
+    and separately SHA-256 pinned rather than claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (19 jobs, 0 sorry), strict
+    Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext, Quot.sound},
+    0 Classical.choice), full 79-theorem VerifyAxioms.lean audit, isolated out-of-repo T2-HN1
+    custom-axiom pollution rejection test (rc=1), 10/10 failing kernel negative controls
+    (lean/neg/), targeted CPU-only pytest suite (tests/test_lean_tower.py, 0 B GPU), and
+    agy-verify publish-audit --paranoid --palomar-ready --check-ux --check-git-hygiene passing
+    all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron).
+
+alignment:
+  namespace: "ChopCert"
+  statements:
+    - source: "Paper Module 1 (Resource-Set Algebra & Constructive Inhabitation Witnesses)"
+      lean: "ChopCert.{piecesConflict_symm,exists_valid_finechop}"
+      file: "lean/ChopCert/ChopTxIR.lean"
+      status: "Proved"
+    - source: "Paper Theorem 1 / CH1 & BUG1 (Trigger-Expanded SC-Graph Serializability & Hidden Trigger Cycle)"
+      lean: "ChopCert.{expandPiece_monotone,conflict_monotone_under_triggers,txConflictCycle_implies_scCycle,ch1_sc_acyclic_implies_serializable,ch1_single_piece_per_tx_sc_acyclic,hasExpandedSCCycleBool_sound,bug1_naive_misses_cycle,bug1_nonserializable_schedule_witness}"
+      file: "lean/ChopCert/TriggerExpandedSCGraph.lean"
+      status: "Proved"
+    - source: "Paper Theorem 1 / CH2-CH3 & BUG2-BUG3 (Rollback-First-Piece Atomicity & Trigger-Cascade DAG Ranks)"
+      lean: "ChopCert.{isRollbackSafeBool_iff,ch2_rollback_first_piece_atomicity,ch2_trigger_abort_forces_piece_zero,ch2_hoist_to_piece_zero_restores_atomicity,bug2_late_raise_abort_refutation,ch3_strict_rank_implies_acyclic,ch3_global_cascade_bound,bug3_mutual_trigger_cycle_no_rank}"
+      file: "lean/ChopCert/RollbackAndTriggerDAG.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2 / CH4 & BUG4 (Selfish-Model Query Containment Soundness, Completeness & Countermodels)"
+      lean: "ChopCert.{checkSelfishHomBool_iff,ch4_selfish_homomorphism_sound,ch4_selfish_model_complete,ch4_countermodel_refutes_containment,bug4_unconstrained_selfish_countermodel}"
+      file: "lean/ChopCert/SelfishModelContainment.lean"
+      status: "Proved"
+    - source: "Paper Theorem 3 / CH5, BUG5 & ATK-10 (Induction-Reduction Lipton Mover Linearizability for Unbounded K >= 1)"
+      lean: "ChopCert.{disjoint_footprint_commute,ch5_induction_reduction_linearizable,ch5_unbounded_threads_invariant,bug5_nonmover_promotion_refutation,bug5_split_check_then_act_refutation}"
+      file: "lean/ChopCert/InductionReductionMovers.lean"
+      status: "Proved"

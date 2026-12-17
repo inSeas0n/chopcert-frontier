@@ -1,0 +1,72 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "ChopCert",
+  "theorem_names": [
+    "ChopCert.piecesConflict_symm",
+    "ChopCert.exists_valid_finechop",
+    "ChopCert.expandPiece_monotone",
+    "ChopCert.conflict_monotone_under_triggers",
+    "ChopCert.txConflictCycle_implies_scCycle",
+    "ChopCert.ch1_sc_acyclic_implies_serializable",
+    "ChopCert.ch1_single_piece_per_tx_sc_acyclic",
+    "ChopCert.hasExpandedSCCycleBool_sound",
+    "ChopCert.bug1_naive_misses_cycle",
+    "ChopCert.bug1_nonserializable_schedule_witness",
+    "ChopCert.isRollbackSafeBool_iff",
+    "ChopCert.ch2_rollback_first_piece_atomicity",
+    "ChopCert.ch2_trigger_abort_forces_piece_zero",
+    "ChopCert.ch2_hoist_to_piece_zero_restores_atomicity",
+    "ChopCert.bug2_late_raise_abort_refutation",
+    "ChopCert.ch3_strict_rank_implies_acyclic",
+    "ChopCert.ch3_global_cascade_bound",
+    "ChopCert.bug3_mutual_trigger_cycle_no_rank",
+    "ChopCert.checkSelfishHomBool_iff",
+    "ChopCert.ch4_selfish_homomorphism_sound",
+    "ChopCert.ch4_selfish_model_complete",
+    "ChopCert.ch4_countermodel_refutes_containment",
+    "ChopCert.bug4_unconstrained_selfish_countermodel",
+    "ChopCert.disjoint_footprint_commute",
+    "ChopCert.ch5_induction_reduction_linearizable",
+    "ChopCert.ch5_unbounded_threads_invariant",
+    "ChopCert.bug5_nonmover_promotion_refutation",
+    "ChopCert.bug5_split_check_then_act_refutation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "632a6b4f3564d1d73e41d7b015c3e3225be67696c455971549a7be8090cefca4",
+  "file_sha256": {
+    "lean/Challenge.lean": "4d04ca5f43ffd1ebd961de771662e9cfaced64939f3c79246045fe3cce6c3c46",
+    "lean/ChopCert.lean": "6b459370c78f76292c31e46a2a52ddbb94ead5438171ebd7a6b6c56955ac3ed5",
+    "lean/ChopCert/ChopTxIR.lean": "b75618cb64d13f86fdee34ca16afb7991f456f6d2e98100a7e63da9011892695",
+    "lean/ChopCert/TriggerExpandedSCGraph.lean": "a7b9f2d84e0b1bea8849e37341c1f4ba7a447ca8977b598373cab8016b054cb9",
+    "lean/ChopCert/RollbackAndTriggerDAG.lean": "d07a317f628b22c3657841932bb73292d8c52d4ce3093fd49e863957c981a7ac",
+    "lean/ChopCert/SelfishModelContainment.lean": "02f69990dc847637f1692c1c7d7945edab9a05fc7318732d97cc25d7095d02d3",
+    "lean/ChopCert/InductionReductionMovers.lean": "d28850d4c532b02fcf04f1ea3c849eea8471307009e2d00a1dd918b934ac33b0",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "2a0d0dfa8e562bc7be21d853010d6c449ca35578891dd599142e2c64205a19ac",
+    "lean/lake-manifest.json": "710bd229080476758ce41896179e45dd06003c7fc9182ea0a3f4c0c8de9f45d1"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 Classical.choice, 0 native_decide; 8 zero-axiom, 2 propext-only, 18 [propext, Quot.sound]); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repos chopcert-frontier --paranoid --palomar-ready --pretty"
+  }
+}
