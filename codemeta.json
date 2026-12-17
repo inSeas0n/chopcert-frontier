@@ -37,5 +37,6 @@
     "z3",
     "avx-512"
   ],
-  "description": "Proof-carrying certifier for trigger-aware transaction chopping (CH1-CH3), selfish-model query containment (CH4), and induction-reduction Lipton mover linearizability (CH5)."
+  "description": "Proof-carrying certifier for trigger-aware transaction chopping (CH1-CH3), selfish-model query containment (CH4), and induction-reduction Lipton mover linearizability (CH5).",
+  "identifier": "https://doi.org/10.5281/zenodo.25315670"
 }
